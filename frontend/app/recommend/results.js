@@ -1,0 +1,31 @@
+export function hasMatches(profile) {
+  return Array.isArray(profile?.jobs) && Array.isArray(profile?.related);
+}
+
+export default function RecommendationResults({ result, showHeading = true }) {
+  const source = [result.candidateName, result.resumeFile].filter(Boolean).join(" · ");
+  return <div className="recommend-results">
+        <section aria-label="Recommended jobs">
+          {showHeading && <h2>Job matches</h2>}
+          <p className="muted">Based on {source || "your uploaded resume"}</p>
+          <p className="muted">{result.count} in the scanned catalog{result.locations.length ? ` · ${result.locations.join(", ")}` : ""}{result.count > result.jobs.length ? ` · Top ${result.jobs.length} shown` : ""}</p>
+          {result.jobs.length ? <ul className="recommend-jobs">
+            {result.jobs.map(job => <li className="panel" key={job.url}>
+              <div><strong>{job.title}</strong><span className="score">{job.score}% fit</span></div>
+              <p className="muted">{job.company}{job.location && ` · ${job.location}`}</p>
+              {!!job.matched.length && <p>Matched skills: {job.matched.join(", ")}</p>}
+              <a href={job.url} target="_blank" rel="noreferrer">View posting ↗</a>
+            </li>)}
+          </ul> : <p className="muted">No scored matches for this resume and location. Check related postings below or try a different job title or location.</p>}
+        </section>
+        {!!result.related?.length && <section aria-label="Related postings">
+          <h2>Related postings</h2>
+          <p className="muted">These titles match a suggested role. Review the employer’s requirements before applying.</p>
+          <ul className="recommend-jobs">{result.related.map(job => <li className="panel" key={job.url}>
+            <div><strong>{job.title}</strong><span className="badge">{job.reason}</span></div>
+            <p className="muted">{job.company}{job.location && ` · ${job.location}`}</p>
+            <a href={job.url} target="_blank" rel="noreferrer">View posting ↗</a>
+          </li>)}</ul>
+        </section>}
+  </div>;
+}

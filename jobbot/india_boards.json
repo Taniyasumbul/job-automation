@@ -1,0 +1,845 @@
+[
+  {
+    "name": "Razorpay",
+    "ats": "greenhouse",
+    "slug": "razorpaysoftwareprivatelimited",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Zepto",
+    "ats": "career_page",
+    "url": "https://www.zepto.com/s/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Swiggy",
+    "ats": "career_page",
+    "url": "https://careers.swiggy.in/explore-jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Zomato",
+    "ats": "career_page",
+    "url": "https://www.zomato.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Flipkart",
+    "ats": "career_page",
+    "url": "https://www.flipkartcareers.com/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "PhonePe",
+    "ats": "career_page",
+    "url": "https://www.phonepe.com/careers/job-openings/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Postman",
+    "ats": "career_page",
+    "url": "https://www.postman.com/company/careers/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "BrowserStack",
+    "ats": "career_page",
+    "url": "https://www.browserstack.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Atlan",
+    "ats": "ashby",
+    "slug": "atlan"
+  },
+  {
+    "name": "Krutrim",
+    "ats": "career_page",
+    "url": "https://www.olakrutrim.com/"
+  },
+  {
+    "name": "Google",
+    "ats": "career_page",
+    "url": "https://www.google.com/about/careers/applications/jobs/results/?location=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Microsoft",
+    "ats": "career_page",
+    "url": "https://apply.careers.microsoft.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Amazon",
+    "ats": "amazon",
+    "url": "https://www.amazon.jobs/en/search?country=IND",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Atlassian",
+    "ats": "career_page",
+    "url": "https://www.atlassian.com/company/careers/all-jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Uber",
+    "ats": "career_page",
+    "url": "https://www.uber.com/us/en/careers/list/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Adobe",
+    "ats": "workday",
+    "url": "https://adobe.wd5.myworkdayjobs.com/external_experienced",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Salesforce",
+    "ats": "workday",
+    "url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
+    "group": "India enterprise"
+  },
+  {
+    "name": "NVIDIA",
+    "ats": "workday",
+    "url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Apple",
+    "ats": "career_page",
+    "url": "https://jobs.apple.com/en-in/search"
+  },
+  {
+    "name": "Oracle",
+    "ats": "career_page",
+    "url": "https://careers.oracle.com/en/sites/jobsearch/jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "IBM",
+    "ats": "career_page",
+    "url": "https://www.ibm.com/careers/search",
+    "group": "India enterprise"
+  },
+  {
+    "name": "SAP",
+    "ats": "career_page",
+    "url": "https://jobs.sap.com/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Cisco",
+    "ats": "career_page",
+    "url": "https://careers.cisco.com/global/en/search-results",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Intuit",
+    "ats": "career_page",
+    "url": "https://jobs.intuit.com/search-jobs/india/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Walmart Global Tech",
+    "ats": "career_page",
+    "url": "https://careers.walmart.com/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Nutanix",
+    "ats": "career_page",
+    "url": "https://www.nutanix.com/company/careers"
+  },
+  {
+    "name": "Qualcomm",
+    "ats": "career_page",
+    "url": "https://careers.qualcomm.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Intel",
+    "ats": "workday",
+    "url": "https://intel.wd1.myworkdayjobs.com/External",
+    "group": "India enterprise"
+  },
+  {
+    "name": "AMD",
+    "ats": "career_page",
+    "url": "https://careers.amd.com/careers-home",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Siemens",
+    "ats": "career_page",
+    "url": "https://jobs.siemens.com/careers"
+  },
+  {
+    "name": "Bosch Group",
+    "ats": "smartrecruiters",
+    "slug": "BoschGroup"
+  },
+  {
+    "name": "Visa",
+    "ats": "smartrecruiters",
+    "slug": "Visa",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Western Digital",
+    "ats": "smartrecruiters",
+    "slug": "WesternDigital"
+  },
+  {
+    "name": "ServiceNow",
+    "ats": "smartrecruiters",
+    "slug": "ServiceNow",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Freshworks",
+    "ats": "smartrecruiters",
+    "slug": "Freshworks",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Zeta",
+    "ats": "lever",
+    "slug": "zeta"
+  },
+  {
+    "name": "Whatfix",
+    "ats": "career_page",
+    "url": "https://whatfix.com/careers/"
+  },
+  {
+    "name": "Icertis",
+    "ats": "lever",
+    "slug": "icertis"
+  },
+  {
+    "name": "Chargebee",
+    "ats": "career_page",
+    "url": "https://www.chargebee.com/careers/"
+  },
+  {
+    "name": "Zoho",
+    "ats": "career_page",
+    "url": "https://www.zoho.com/careers/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Zoho ManageEngine",
+    "ats": "career_page",
+    "url": "https://www.manageengine.com/careers.html"
+  },
+  {
+    "name": "Wingify",
+    "ats": "career_page",
+    "url": "https://wingify.com/careers/"
+  },
+  {
+    "name": "Capillary Technologies",
+    "ats": "career_page",
+    "url": "https://www.capillarytech.com/careers/"
+  },
+  {
+    "name": "CleverTap",
+    "ats": "career_page",
+    "url": "https://clevertap.com/careers/"
+  },
+  {
+    "name": "MoEngage",
+    "ats": "greenhouse",
+    "slug": "moengage"
+  },
+  {
+    "name": "WebEngage",
+    "ats": "career_page",
+    "url": "https://webengage.com/careers/"
+  },
+  {
+    "name": "Hasura",
+    "ats": "career_page",
+    "url": "https://hasura.io/careers/"
+  },
+  {
+    "name": "Dremio",
+    "ats": "greenhouse",
+    "slug": "dremio"
+  },
+  {
+    "name": "Confluent",
+    "ats": "greenhouse",
+    "slug": "confluent"
+  },
+  {
+    "name": "Couchbase",
+    "ats": "greenhouse",
+    "slug": "couchbase"
+  },
+  {
+    "name": "Fivetran",
+    "ats": "greenhouse",
+    "slug": "fivetran"
+  },
+  {
+    "name": "Pure Storage",
+    "ats": "greenhouse",
+    "slug": "purestorage"
+  },
+  {
+    "name": "Snowflake",
+    "ats": "career_page",
+    "url": "https://careers.snowflake.com/us/en/search-results"
+  },
+  {
+    "name": "New Relic",
+    "ats": "greenhouse",
+    "slug": "newrelic"
+  },
+  {
+    "name": "Samsara",
+    "ats": "greenhouse",
+    "slug": "samsara"
+  },
+  {
+    "name": "Snyk",
+    "ats": "greenhouse",
+    "slug": "snyk"
+  },
+  {
+    "name": "Harness",
+    "ats": "greenhouse",
+    "slug": "harnessinc"
+  },
+  {
+    "name": "Rippling",
+    "ats": "career_page",
+    "url": "https://www.rippling.com/careers"
+  },
+  {
+    "name": "Deel",
+    "ats": "ashby",
+    "slug": "deel"
+  },
+  {
+    "name": "Remote",
+    "ats": "greenhouse",
+    "slug": "remotecom"
+  },
+  {
+    "name": "Canonical",
+    "ats": "greenhouse",
+    "slug": "canonical"
+  },
+  {
+    "name": "Red Hat",
+    "ats": "workday",
+    "url": "https://redhat.wd5.myworkdayjobs.com/Jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Workday",
+    "ats": "workday",
+    "url": "https://workday.wd5.myworkdayjobs.com/Workday",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Target India",
+    "ats": "career_page",
+    "url": "https://india.target.com/careers"
+  },
+  {
+    "name": "Tesco Bengaluru",
+    "ats": "career_page",
+    "url": "https://www.tescobengaluru.com/careers/"
+  },
+  {
+    "name": "Lowe's India",
+    "ats": "career_page",
+    "url": "https://lowes.co.in/careers/"
+  },
+  {
+    "name": "PayPal",
+    "ats": "career_page",
+    "url": "https://paypal.eightfold.ai/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Paytm",
+    "ats": "lever",
+    "slug": "paytm"
+  },
+  {
+    "name": "BharatPe",
+    "ats": "career_page",
+    "url": "https://bharatpe.com/careers/"
+  },
+  {
+    "name": "Cashfree Payments",
+    "ats": "career_page",
+    "url": "https://www.cashfree.com/careers/"
+  },
+  {
+    "name": "Pine Labs",
+    "ats": "career_page",
+    "url": "https://www.pinelabs.com/careers"
+  },
+  {
+    "name": "Open Financial Technologies",
+    "ats": "career_page",
+    "url": "https://www.open.money/careers"
+  },
+  {
+    "name": "Dream Sports",
+    "ats": "lever",
+    "slug": "dreamsports"
+  },
+  {
+    "name": "Games24x7",
+    "ats": "career_page",
+    "url": "https://www.games24x7.com/careers"
+  },
+  {
+    "name": "MPL",
+    "ats": "career_page",
+    "url": "https://www.mplgaming.com/careers"
+  },
+  {
+    "name": "Zynga",
+    "ats": "greenhouse",
+    "slug": "zyngacareers"
+  },
+  {
+    "name": "EA",
+    "ats": "career_page",
+    "url": "https://jobs.ea.com/en_US/careers"
+  },
+  {
+    "name": "Cloudflare",
+    "ats": "greenhouse",
+    "slug": "cloudflare"
+  },
+  {
+    "name": "Okta Auth0",
+    "ats": "career_page",
+    "url": "https://www.okta.com/company/careers/"
+  },
+  {
+    "name": "CrowdStrike",
+    "ats": "workday",
+    "url": "https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers"
+  },
+  {
+    "name": "Palo Alto Networks",
+    "ats": "smartrecruiters",
+    "slug": "PaloAltoNetworks"
+  },
+  {
+    "name": "Akamai",
+    "ats": "career_page",
+    "url": "https://www.akamai.com/careers"
+  },
+  {
+    "name": "Fictiv",
+    "ats": "greenhouse",
+    "slug": "fictiv"
+  },
+  {
+    "name": "Innovaccer",
+    "ats": "greenhouse",
+    "slug": "innovaccer"
+  },
+  {
+    "name": "Sigma Computing",
+    "ats": "greenhouse",
+    "slug": "sigmacomputing"
+  },
+  {
+    "name": "Sprinklr",
+    "ats": "workday",
+    "url": "https://sprinklr.wd1.myworkdayjobs.com/careers"
+  },
+  {
+    "name": "Thoughtworks",
+    "ats": "career_page",
+    "url": "https://www.thoughtworks.com/careers/jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Applied Materials",
+    "ats": "workday",
+    "url": "https://amat.wd1.myworkdayjobs.com/External"
+  },
+  {
+    "name": "KLA",
+    "ats": "workday",
+    "url": "https://kla.wd1.myworkdayjobs.com/Search",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Arm",
+    "ats": "career_page",
+    "url": "https://careers.arm.com/search-jobs"
+  },
+  {
+    "name": "Micron",
+    "ats": "workday",
+    "url": "https://micron.wd1.myworkdayjobs.com/External",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Cargill",
+    "ats": "career_page",
+    "url": "https://careers.cargill.com/en/search-jobs"
+  },
+  {
+    "name": "Mastercard",
+    "ats": "workday",
+    "url": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Morgan Stanley",
+    "ats": "workday",
+    "url": "https://ms.wd5.myworkdayjobs.com/External",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Goldman Sachs",
+    "ats": "career_page",
+    "url": "https://higher.gs.com/results",
+    "group": "India enterprise"
+  },
+  {
+    "name": "JPMorgan Chase",
+    "ats": "career_page",
+    "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "TCS",
+    "ats": "career_page",
+    "url": "https://www.tcs.com/careers/india",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Infosys",
+    "ats": "career_page",
+    "url": "https://career.infosys.com/joblist",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Wipro",
+    "ats": "career_page",
+    "url": "https://careers.wipro.com/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "HCLTech",
+    "ats": "career_page",
+    "url": "https://www.hcltech.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Cognizant",
+    "ats": "career_page",
+    "url": "https://careers.cognizant.com/india-en/jobs/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Accenture India",
+    "ats": "career_page",
+    "url": "https://www.accenture.com/in-en/careers/jobsearch",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Capgemini India",
+    "ats": "career_page",
+    "url": "https://careers.capgemini.com/search/?q=&locationsearch=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Tech Mahindra",
+    "ats": "career_page",
+    "url": "https://careers.techmahindra.com/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "LTIMindtree",
+    "ats": "career_page",
+    "url": "https://careers.ltimindtree.com/search/?q=&locationsearch=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Persistent Systems",
+    "ats": "career_page",
+    "url": "https://www.persistent.com/careers/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Mphasis",
+    "ats": "career_page",
+    "url": "https://careers.mphasis.com/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Coforge",
+    "ats": "career_page",
+    "url": "https://www.coforge.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Tata Elxsi",
+    "ats": "career_page",
+    "url": "https://www.tataelxsi.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Deloitte India",
+    "ats": "career_page",
+    "url": "https://southasiacareers.deloitte.com/search/?q=&locationsearch=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "EY GDS",
+    "ats": "career_page",
+    "url": "https://careers.ey.com/ey/search/?q=GDS&locationsearch=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "PwC India",
+    "ats": "workday",
+    "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "KPMG India",
+    "ats": "career_page",
+    "url": "https://ejgk.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/jobs?mode=geolocation",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Publicis Sapient",
+    "ats": "career_page",
+    "url": "https://careers.publicissapient.com/job-search?country=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "EPAM Systems",
+    "ats": "career_page",
+    "url": "https://www.epam.com/careers/job-listings",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Nagarro",
+    "ats": "career_page",
+    "url": "https://www.nagarro.com/en/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Globant",
+    "ats": "career_page",
+    "url": "https://career.globant.com/search/?q=&locationsearch=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Samsung R&D",
+    "ats": "workday",
+    "url": "https://sec.wd3.myworkdayjobs.com/Samsung_Careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Expedia Group",
+    "ats": "career_page",
+    "url": "https://careers.expediagroup.com/jobs/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Autodesk",
+    "ats": "workday",
+    "url": "https://autodesk.wd1.myworkdayjobs.com/Ext",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Synopsys",
+    "ats": "career_page",
+    "url": "https://careers.synopsys.com/search-jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Cadence",
+    "ats": "workday",
+    "url": "https://cadence.wd1.myworkdayjobs.com/External_Careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Sandisk",
+    "ats": "smartrecruiters",
+    "slug": "Sandisk",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Siemens Healthineers",
+    "ats": "career_page",
+    "url": "https://jobs.siemens-healthineers.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Schneider Electric",
+    "ats": "career_page",
+    "url": "https://careers.se.com/jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "General Electric Vernova",
+    "ats": "career_page",
+    "url": "https://careers.gevernova.com/global/en/search-results",
+    "group": "India enterprise"
+  },
+  {
+    "name": "GE Healthcare",
+    "ats": "workday",
+    "url": "https://gehealthcare.wd5.myworkdayjobs.com/GEHC_ExternalSite",
+    "group": "India enterprise"
+  },
+  {
+    "name": "FIS",
+    "ats": "career_page",
+    "url": "https://careers.fisglobal.com/us/en/search-results",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Fiserv",
+    "ats": "workday",
+    "url": "https://fiserv.wd5.myworkdayjobs.com/EXT",
+    "group": "India enterprise"
+  },
+  {
+    "name": "S&P Global",
+    "ats": "career_page",
+    "url": "https://careers.spglobal.com/jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Deutsche Bank",
+    "ats": "workday",
+    "url": "https://db.wd3.myworkdayjobs.com/DBWebsite",
+    "group": "India enterprise"
+  },
+  {
+    "name": "UBS",
+    "ats": "career_page",
+    "url": "https://jobs.ubs.com/TGnewUI/Search/home/HomeWithPreLoad?partnerid=25008&siteid=5012",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Citigroup",
+    "ats": "career_page",
+    "url": "https://jobs.citi.com/search-jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Bank of America",
+    "ats": "career_page",
+    "url": "https://careers.bankofamerica.com/en-us/job-search",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Barclays",
+    "ats": "career_page",
+    "url": "https://search.jobs.barclays/search-jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "HSBC",
+    "ats": "career_page",
+    "url": "https://www.hsbc.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Standard Chartered",
+    "ats": "career_page",
+    "url": "https://jobs.standardchartered.com/search/?q=&locationsearch=India",
+    "group": "India enterprise"
+  },
+  {
+    "name": "BNY",
+    "ats": "career_page",
+    "url": "https://bnymellon.eightfold.ai/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Fidelity Investments",
+    "ats": "career_page",
+    "url": "https://jobs.fidelity.com/en/jobs/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "NatWest Group",
+    "ats": "career_page",
+    "url": "https://jobs.natwestgroup.com/search/jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Ericsson",
+    "ats": "career_page",
+    "url": "https://jobs.ericsson.com/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Nokia",
+    "ats": "career_page",
+    "url": "https://jobs.nokia.com/jobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "UnitedHealth Group",
+    "ats": "career_page",
+    "url": "https://careers.unitedhealthgroup.com/job-search/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Optum",
+    "ats": "career_page",
+    "url": "https://careers.unitedhealthgroup.com/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Medtronic",
+    "ats": "workday",
+    "url": "https://medtronic.wd1.myworkdayjobs.com/MedtronicCareers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "CGI",
+    "ats": "career_page",
+    "url": "https://www.cgi.com/en/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "NTT DATA",
+    "ats": "career_page",
+    "url": "https://careers-inc.nttdata.com/search/",
+    "group": "India enterprise"
+  },
+  {
+    "name": "DXC Technology",
+    "ats": "workday",
+    "url": "https://dxctechnology.wd1.myworkdayjobs.com/DXCJobs",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Birlasoft",
+    "ats": "career_page",
+    "url": "https://www.birlasoft.com/company/careers",
+    "group": "India enterprise"
+  },
+  {
+    "name": "Virtusa",
+    "ats": "career_page",
+    "url": "https://www.virtusa.com/careers",
+    "group": "India enterprise"
+  }
+]

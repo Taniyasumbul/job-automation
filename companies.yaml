@@ -1,0 +1,52 @@
+# Companies to search. Each entry: {name, ats, slug}; ats is greenhouse, lever or ashby.
+# The app's "Discover more companies" button appends verified entries here automatically.
+companies:
+  - {name: Anthropic,   ats: greenhouse, slug: anthropic}
+  - {name: OpenAI,      ats: ashby,      slug: openai}
+  - {name: Sarvam AI,   ats: ashby,      slug: sarvam}
+  - {name: Databricks,  ats: greenhouse, slug: databricks}
+  - {name: Harvey,      ats: ashby,      slug: harvey}
+  - {name: ElevenLabs,  ats: ashby,      slug: elevenlabs}
+  - {name: Together AI, ats: greenhouse, slug: togetherai}
+  - {name: LangChain,   ats: ashby,      slug: langchain}
+  - {name: Observe.AI,  ats: greenhouse, slug: observeai}
+  - {name: Scale AI,    ats: greenhouse, slug: scaleai}
+  - {name: Stripe,      ats: greenhouse, slug: stripe}
+  - {name: MongoDB,     ats: greenhouse, slug: mongodb}
+  - {name: Elastic,     ats: greenhouse, slug: elastic}
+  - {name: GitLab,      ats: greenhouse, slug: gitlab}
+  - {name: Twilio,      ats: greenhouse, slug: twilio}
+  - {name: Rubrik,      ats: greenhouse, slug: rubrik}
+  - {name: Datadog,     ats: greenhouse, slug: datadog}
+  - {name: Okta,        ats: greenhouse, slug: okta}
+  - {name: Coinbase,    ats: greenhouse, slug: coinbase}
+  - {name: Airbnb,      ats: greenhouse, slug: airbnb}
+  - {name: Figma,       ats: greenhouse, slug: figma}
+  - {name: Notion,      ats: ashby,      slug: notion}
+  - {name: Druva,       ats: greenhouse, slug: druva}
+  - {name: Tekion,      ats: ashby,      slug: tekion}
+  - {name: HighRadius,  ats: greenhouse, slug: highradius}
+  - {name: Sigmoid,     ats: greenhouse, slug: sigmoid}
+  - {name: Groww,       ats: greenhouse, slug: groww}
+  - {name: Meesho,      ats: lever,      slug: meesho}
+  - {name: CRED,        ats: lever,      slug: cred}
+  - {name: InMobi,      ats: greenhouse, slug: inmobi}
+  - {name: Glance,      ats: greenhouse, slug: glance}
+  - {name: FamPay,      ats: lever,      slug: fampay}
+  - {name: Mindtickle,  ats: lever,      slug: mindtickle}
+  - {name: Enterpret, ats: greenhouse, slug: enterpret}
+  - {name: Karya, ats: greenhouse, slug: karya}
+  - {name: Merkle Science, ats: lever, slug: merklescience}
+  - {name: Wayground, ats: lever, slug: Wayground}
+  - {name: Globalization Partners, ats: greenhouse, slug: globalizationpartners}
+  - {name: Entrupy, ats: greenhouse, slug: entrupy}
+  - {name: Enveda, ats: lever, slug: enveda}
+  - {name: Ema, ats: ashby, slug: ema}
+  - {name: Weekday, ats: lever, slug: weekdayworks}
+  - {name: Emergent Labs, ats: greenhouse, slug: emergentlabsinc}
+  - {name: Skild AI, ats: greenhouse, slug: skildai-careers}
+  - {name: Instead, ats: greenhouse, slug: instead}
+  - {name: Instawork, ats: greenhouse, slug: instawork}
+  - {name: CommerceIQ, ats: greenhouse, slug: CommerceIQ}
+  - {name: CloudSEK, ats: greenhouse, slug: cloudsek}
+  - {name: AiDASH, ats: greenhouse, slug: aidashinc}
