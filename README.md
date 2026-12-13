@@ -47,6 +47,14 @@ Open the workspace **Resume** tab or use [Visitor sign-in](http://localhost:3000
 
 The homepage shows visitor sign-in and then resume results at the same URL. Each account gets its own Resume, Matches, Automation, and Tracker tabs. For automation, the account can explicitly retain its uploaded PDF. The original single-user workspace can be enabled separately on loopback by setting `JOBBOT_LOCAL_WORKSPACE=1` before launch and opening `/local-workspace`. Accounts and sessions are stored in a separate SQLite file. This local account flow uses email and password and does not send verification or password-reset emails. For a public deployment, leave `JOBBOT_LOCAL_WORKSPACE` unset and run Next.js with the Python environment and job catalog available on the server. `./start.sh` starts the website locally.
 
+## Deploy on Render
+
+Create a Web Service from this repository with the Docker runtime and leave Root Directory and Docker Command blank. Use a paid instance with a persistent disk mounted at `/app/data`. Configure the health check path as `/`. The container uses Render's `PORT` automatically.
+
+After the first deploy, open the Render Shell and run `cd /app && .venv/bin/python -m jobbot.seed_catalog`. This imports listings from supported public ATS feeds into the shared catalog so fresh accounts have jobs to match against. Create a fresh account using the service URL. Back up the persistent disk and keep this service on one instance while it uses SQLite. Local accounts, resumes, and browser sessions are excluded from the container.
+
+Use the employer posting link for manual review on the hosted dashboard. The visible Playwright review window is available from the local launcher.
+
 ## Continuous automation
 
 In the local workspace, **Start automation** scans career pages every hour and prepares up to five application PDFs locally for review. For internship and new-grad profiles, this queue uses postings with explicit early-career wording or an explicitly low experience requirement. **Review queue** opens the prepared applications in Tracker. Visitor mode does not expose these controls.

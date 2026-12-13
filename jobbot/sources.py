@@ -41,8 +41,9 @@ def html_to_text(h: str) -> str:
     return re.sub(r"\n\s*\n+", "\n\n", h).strip()
 
 
-def _greenhouse(c):
-    r = requests.get(f"https://boards-api.greenhouse.io/v1/boards/{c['slug']}/jobs?content=false", headers=HEADERS, timeout=40)
+def _greenhouse(c, *, include_content=False):
+    r = requests.get(f"https://boards-api.greenhouse.io/v1/boards/{c['slug']}/jobs",
+                     params={"content": str(include_content).lower()}, headers=HEADERS, timeout=40)
     r.raise_for_status()
     for j in r.json().get("jobs", []):
         loc = (j.get("location") or {}).get("name", "")
