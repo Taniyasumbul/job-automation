@@ -5,7 +5,7 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright \
     NEXT_TELEMETRY_DISABLED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt ./
 RUN python3 -m venv .venv \
