@@ -6,6 +6,7 @@ from .settings import load_settings
 
 
 SENIOR_TITLE = re.compile(r"\b(?:senior|sr|snr|staff|lead|principal|manager|director)\b", re.I)
+SENIOR_TECH_LEVEL = re.compile(r"\b(?:sde|engineer|developer)\s*[-–]?\s*(?:iii|iv|v|[3-9])\b", re.I)
 EARLY_CAREER = re.compile(
     r"\b(?:intern(?:ship)?|new[- ]?grad(?:uate)?|early[- ]career|entry[- ]level|fresher|junior|graduate trainee|university graduate|graduate engineer)\b",
     re.I,
@@ -25,8 +26,14 @@ def mentions(text: str, term: str) -> bool:
     return bool(re.search(r"(?<![\w])" + re.escape(term) + r"(?![\w])", text, re.I))
 
 
+def is_seniority_mismatch(title, profile):
+    if profile.seniority not in {"intern_or_new_grad", "junior"}:
+        return False
+    return bool(SENIOR_TITLE.search(title) or SENIOR_TECH_LEVEL.search(title))
+
+
 def assess(title: str, description: str, profile, *, settings=None) -> Assessment:
-    if SENIOR_TITLE.search(title) and profile.seniority in {"intern_or_new_grad", "junior"}:
+    if is_seniority_mismatch(title, profile):
         return Assessment(0, "Senior, lead, or management title", [], [], True)
     if not description.strip():
         return Assessment(0, "Job description unavailable", [], [], True)

@@ -9,6 +9,11 @@ export const dynamic = "force-dynamic";
 const execute = promisify(execFile);
 const root = path.resolve(process.cwd(), "..");
 const python = path.join(root, ".venv", "bin", "python");
+function supportsDesktopPrefill(request, scope) {
+  return scope.local || (Boolean(process.env.JOBBOT_PYTHON_API) &&
+    /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i.test(request.headers.get("host") || ""));
+}
+
 function start(scope, kind, args, options = {}) {
   const {state, workers, env} = scope;
   const operation = { running: true, lines: [], exitCode: null, ...options };
@@ -59,13 +64,13 @@ export async function GET(request) {
       if (!response.ok) throw new Error("Python API could not load the workspace");
       const snapshot = await response.json();
       if (snapshot.application && Array.isArray(snapshot.hands_off_boards) && snapshot.jobs.every(job => "auto_submit_available" in job)) {
-        return Response.json({ ...snapshot, operations: state });
+        return Response.json({ ...snapshot, operations: state, desktop_prefill: true });
       }
       // A running launcher may still have the previous Python snapshot loaded.
 
     }
     const { stdout } = await execute(python, ["-m", "jobbot.dashboard"], { cwd: root, env, timeout: 15000, maxBuffer: 8 * 1024 * 1024 });
-    return Response.json({ ...JSON.parse(stdout), operations: state });
+    return Response.json({ ...JSON.parse(stdout), operations: state, desktop_prefill: supportsDesktopPrefill(request, scope) });
   } catch {
     return Response.json({ error: "Could not load the Python workspace." }, { status: 500 });
   }
@@ -84,7 +89,8 @@ export async function POST(request) {
   if (scope.uploading) return Response.json({ error: "Wait for the resume upload to finish." }, { status: 409 });
   try {
     const { action, jobId, jobIds, status, settings, company, title, approved, postings, boards, resumeSha256, contactSignature, details } = await request.json();
-    if (!scope.local && ["apply", "batch", "add-company"].includes(action)) {
+    if ((!scope.local && ["batch", "add-company"].includes(action)) ||
+        (action === "apply" && !supportsDesktopPrefill(request, scope))) {
       return Response.json({ error: "Use the employer's posting link for manual applications." }, { status: 400 });
     }
     if (action === "application-details") {
@@ -130,7 +136,7 @@ export async function POST(request) {
         { cwd: root, env, timeout: 25000 });
       return Response.json({ message: stdout.trim() });
     }
-    if (["approved-auto-batch", "approved-auto-submit", "batch", "apply"].includes(action) &&
+    if (["approved-auto-batch", "approved-auto-submit", "batch"].includes(action) &&
         state.automation?.running && state.automation?.mode === "hands-off") {
       return Response.json({ error: "Stop hands-off automation before starting a separate browser application." }, { status: 409 });
     }
@@ -189,16 +195,34 @@ export async function POST(request) {
       worker.kill("SIGTERM");
       return Response.json({ operation: state.automation }, { status: 202 });
     }
-    if (action === "search") {
+    if (action === "search" || action === "catalog-matches") {
+      if (action === "catalog-matches" && (scope.local || state.application?.running)) {
+        return Response.json({ error: "Cached matches require an account workspace with no active application session." }, { status: 409 });
+      }
       if (state.automation?.running) return Response.json({ error: "Automation is already scanning career pages." }, { status: 409 });
       if (state.search?.running) return Response.json({ error: "A search is already running." }, { status: 409 });
-      return Response.json({ operation: start(scope, "search", ["run.py", "search"]) }, { status: 202 });
+      return Response.json({ operation: start(scope, "search", ["run.py", action]) }, { status: 202 });
     }
     if (typeof jobId !== "string" || !/^[a-zA-Z0-9_.:-]{1,180}$/.test(jobId)) {
       return Response.json({ error: "Invalid job ID." }, { status: 400 });
     }
     if (action === "apply") {
       if (state.application?.running) return Response.json({ error: "Close the current application tab first." }, { status: 409 });
+      const automation = state.automation;
+      if (automation?.running && automation.mode === "hands-off") {
+        const worker = workers.get("automation");
+        if (!worker) {
+          return Response.json({ error: "The automation worker is unavailable. Reload the workspace before opening a review." }, { status: 409 });
+        }
+        const queued = { running: true, lines: ["Waiting for hands-off automation to stop before opening the review window."], exitCode: null };
+        state.application = queued;
+        worker.once("close", () => start(scope, "application", ["run.py", "apply", jobId]));
+        if (!automation.stopping) {
+          automation.stopping = true;
+          worker.kill("SIGTERM");
+        }
+        return Response.json({ operation: queued }, { status: 202 });
+      }
       return Response.json({ operation: start(scope, "application", ["run.py", "apply", jobId]) }, { status: 202 });
     }
     if (action === "status" && ["applied", "interview", "offer", "rejected", "skipped", "new"].includes(status)) {

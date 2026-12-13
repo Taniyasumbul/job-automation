@@ -30,7 +30,11 @@ def snapshot():
         ).fetchall()
     jobs = []
     for row in rows:
-        qualifies = row["id"] in eligible and row["verdict"] == "eligible" and area.accepts(row["location"] or "", bool(row["remote"]))
+        qualifies = (
+            applicant is not None and row["id"] in eligible and row["verdict"] == "eligible"
+            and not jd_scorer.is_seniority_mismatch(row["title"], applicant)
+            and area.accepts(row["location"] or "", bool(row["remote"]))
+        )
         if not qualifies and row["status"] in {"new", "filtered"}:
             continue
         job = dict(row)
@@ -119,7 +123,11 @@ def main(args):
     job_id, status = args
     if status not in db.STATUSES or db.get(job_id) is None:
         raise SystemExit("Unknown job or invalid status.")
-    db.set_status(job_id, status)
+    if status in {"new", "skipped"}:
+        if not db.change_review_status(job_id, status):
+            raise SystemExit("This application cannot be moved back to the review queue.")
+    else:
+        db.set_status(job_id, status)
     tracker.export_applications()
 
 

@@ -3,7 +3,11 @@ import concurrent.futures as cf
 import json
 import re
 import random
+import sqlite3
 import time
+from contextlib import closing
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from pydantic import BaseModel
 
@@ -12,7 +16,7 @@ from .settings import load_settings
 from .locations import SearchArea
 from .profile import Profile
 
-from .resume_parser import DATA_DIR
+from .resume_parser import DATA_DIR, SHARED_DATA_DIR
 
 LAST_SEARCH = DATA_DIR / "last_search.json"
 CURRENT_MATCHES = LAST_SEARCH.with_name("current_matches.json")
@@ -25,7 +29,7 @@ def _contains(text: str, kw: str) -> bool:
 
 def matches(job: sources.Job, p: Profile, *, defer_unknown_location: bool = False) -> tuple[bool, str]:
     title = job.title
-    if jd_scorer.SENIOR_TITLE.search(title):
+    if jd_scorer.is_seniority_mismatch(title, p):
         return False, "seniority/title"
     if not any(_contains(title, k) if k != "get" else re.search(r"\bGET\b", title) for k in p.title_keywords):
         return False, "title"
@@ -52,7 +56,7 @@ def _read_description(job: sources.Job) -> str:
     return career_watcher.read_description(job.url)
 
 
-def _evaluate(job, profile, threshold, allow_fetch=False, resolve_location=False):
+def _evaluate(job, profile, settings, allow_fetch=False, resolve_location=False):
     error = ""
     previously = None
     if resolve_location or (allow_fetch and not job.description):
@@ -75,7 +79,7 @@ def _evaluate(job, profile, threshold, allow_fetch=False, resolve_location=False
             db.set_description(job.id, job.description)
     except Exception as exc:
         error = f"{job.company} / {job.title}: {str(exc).splitlines()[0]}"
-    return jd_scorer.assess(job.title, job.description, profile), error
+    return jd_scorer.assess(job.title, job.description, profile, settings=settings), error
 
 
 def _record(job, fit, threshold):
@@ -85,18 +89,78 @@ def _record(job, fit, threshold):
     return passed
 
 
+def _publish_json(path, value):
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as output:
+        temporary = Path(output.name)
+        try:
+            json.dump(value, output)
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
+    try:
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def rescore_stored(profile):
     settings = load_settings()
     with db.conn() as connection:
         rows = connection.execute("SELECT * FROM jobs").fetchall()
     counts = {"stored": len(rows), "eligible": 0, "missing_descriptions": 0}
+    eligible = []
     for row in rows:
         job = sources.Job(row["id"], row["company"], row["title"], row["location"] or "",
                           bool(row["remote"]), row["url"], row["apply_url"], row["description"] or "", row["posted"])
-        fit, _ = _evaluate(job, profile, settings.match_threshold)
-        counts["eligible"] += _record(job, fit, settings.match_threshold)
+        fit, _ = _evaluate(job, profile, settings)
+        if _record(job, fit, settings.match_threshold):
+            eligible.append(job.id)
         counts["missing_descriptions"] += fit.reason == "Job description unavailable"
+    counts["eligible"] = len(eligible)
+    _publish_json(CURRENT_MATCHES, eligible)
     return counts
+
+
+def load_catalog_matches(profile):
+    """Score cached public listings inside the account's automation workspace."""
+    if DATA_DIR.resolve() == SHARED_DATA_DIR.resolve():
+        raise ValueError("An account workspace is required.")
+    catalog = SHARED_DATA_DIR / "jobs.db"
+    if not catalog.is_file():
+        return 0
+    settings = load_settings()
+    threshold = settings.match_threshold
+    with closing(sqlite3.connect(catalog.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+        rows = connection.execute(
+            "SELECT id, company, title, location, remote, url, apply_url, description, posted "
+            "FROM jobs WHERE length(trim(description)) > 0"
+        ).fetchall()
+    candidates = []
+    for row in rows:
+        job = sources.Job(*row)
+        if not matches(job, profile)[0]:
+            continue
+        fit = jd_scorer.assess(job.title, job.description, profile, settings=settings)
+        if not fit.hard_mismatch and fit.score >= threshold:
+            candidates.append((job, fit))
+    db.upsert_jobs(job for job, _ in candidates)
+    current = dict.fromkeys(json.loads(CURRENT_MATCHES.read_text())) if CURRENT_MATCHES.exists() else {}
+    for job, fit in candidates:
+        row = db.get(job.id)
+        if not row["description"]:
+            db.set_description(job.id, job.description)
+            db.set_listing_location(job.id, job.location, job.remote)
+        elif (row["description"], row["location"], row["title"], bool(row["remote"])) != (
+                job.description, job.location, job.title, bool(job.remote)):
+            stored = sources.Job(row["id"], row["company"], row["title"], row["location"], bool(row["remote"]),
+                                 row["url"], row["apply_url"], row["description"], row["posted"])
+            fit, _ = _evaluate(stored, profile, settings)
+        if _record(job, fit, threshold):
+            current[job.id] = None
+        else:
+            current.pop(job.id, None)
+    _publish_json(CURRENT_MATCHES, list(current))
+    return len(current)
 
 
 def run_search(profile: Profile, progress=print, cancelled=lambda: False) -> dict:
@@ -135,7 +199,7 @@ def run_search(profile: Profile, progress=print, cancelled=lambda: False) -> dic
                         continue
                     resolve = (not job.location and ":" not in job.id and location_checks < 6)
                     location_checks += resolve
-                    work[details.submit(_evaluate, job, profile, settings.match_threshold, True, resolve)] = job
+                    work[details.submit(_evaluate, job, profile, settings, True, resolve)] = job
                 for finished in cf.as_completed(work):
                     job = work[finished]
                     fit, error = finished.result()
@@ -156,9 +220,9 @@ def run_search(profile: Profile, progress=print, cancelled=lambda: False) -> dic
     if cancelled():
         return {"cancelled": True}
     fresh = db.publish_new_matches(keep)
-    CURRENT_MATCHES.write_text(json.dumps(list(dict.fromkeys(keep))))
-    LAST_SEARCH.write_text(json.dumps(fresh))
-    LAST_SEARCH.with_name("scan_sources.json").write_text(json.dumps(coverage, indent=2) + "\n")
+    _publish_json(CURRENT_MATCHES, list(dict.fromkeys(keep)))
+    _publish_json(LAST_SEARCH, fresh)
+    _publish_json(LAST_SEARCH.with_name("scan_sources.json"), coverage)
     tracker.export_applications()
     return {"fetched": fetched, "new": new, "matching": len(set(keep)), "filtered_out": reasons,
             "sources_checked": boards_checked, "fresh": len(fresh), "errors": errors}

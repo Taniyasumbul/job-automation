@@ -13,6 +13,9 @@ const statuses = {
 };
 
 const views = ["Resume", "Matches", "Automation", "Tracker"];
+const roleTabs = [["", "All roles"], ["Internship", "Internships"], ["Early career", "Early career"], ["Other eligible", "Level unclear"]];
+const reviewStatuses = ["materials_ready", "needs_manual_review"];
+const resettableStatuses = ["new", "materials_ready", "needs_manual_review", "skipped"];
 const earlyCareer = title => /\b(intern(?:ship)?|new grad(?:uate)?|graduate trainee|early career|entry level|junior|fresher)\b/i.test(title);
 
 function Preferences({ settings, area, saving, save }) {
@@ -59,7 +62,6 @@ export default function Dashboard({ account, localWorkspace = false }) {
   const [batch, setBatch] = useState([]);
   const [showBatchApproval, setShowBatchApproval] = useState(false);
   const [batchApproval, setBatchApproval] = useState("");
-  const [showHandsOff, setShowHandsOff] = useState(false);
   const [showApplicationDetails, setShowApplicationDetails] = useState(false);
   const [handsOffBoards, setHandsOffBoards] = useState([]);
   const [handsOffApproval, setHandsOffApproval] = useState("");
@@ -70,6 +72,7 @@ export default function Dashboard({ account, localWorkspace = false }) {
   const [applicationMode, setApplicationMode] = useState("manual");
   const [approvedJob, setApprovedJob] = useState("");
   const [error, setError] = useState("");
+  const [refreshError, setRefreshError] = useState("");
   const [pending, setPending] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -79,8 +82,9 @@ export default function Dashboard({ account, localWorkspace = false }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       setData(result);
+      setRefreshError("");
     } catch (err) {
-      setError(err.message || "Could not connect to the workspace.");
+      setRefreshError(err.message || "Could not connect to the workspace.");
     }
   }, [workspaceApi]);
 
@@ -112,23 +116,34 @@ export default function Dashboard({ account, localWorkspace = false }) {
   const minimum = score ?? data?.settings.match_threshold ?? 45;
   const companyOptions = [...new Set((jobs || []).filter(job => job.eligible).map(job => job.company))].sort();
   const progress = search?.lines?.findLast(line => line.startsWith("Scanned "));
-  const ready = (jobs || []).filter(job => job.eligible && job.status === "materials_ready").length;
+  const ready = (jobs || []).filter(job => job.eligible && reviewStatuses.includes(job.status)).length;
   const trackedCount = jobs?.filter(job => job.tracked).length || 0;
 
-  const shown = useMemo(() => {
+  const filteredJobs = useMemo(() => {
     const term = query.trim().toLowerCase();
     const rows = (jobs || []).filter(job =>
       (view === "Automation" ? job.eligible && (!freshOnly || job.fresh) : job.tracked) &&
-      (stage === "all" || job.status === stage) &&
-      (view !== "Automation" || ((!role || job.role_type === role) &&
-          (!company || job.company === company) && (!mode || job.work_mode === mode) &&
+      (stage === "all" || job.status === stage || (stage === "review" && reviewStatuses.includes(job.status))) &&
+      (view !== "Automation" || ((!company || job.company === company) && (!mode || job.work_mode === mode) &&
           (job.score ?? 0) >= minimum)) &&
       [job.title, job.company, job.location].some(text => text?.toLowerCase().includes(term)));
     if (sort === "company") rows.sort((a, b) => a.company.localeCompare(b.company));
     if (sort === "early") rows.sort((a, b) => Number(earlyCareer(b.title)) - Number(earlyCareer(a.title)) || (b.score ?? 0) - (a.score ?? 0));
     if (sort === "fit") rows.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     return rows;
-  }, [jobs, view, stage, query, sort, role, company, mode, minimum, freshOnly]);
+  }, [jobs, view, stage, query, sort, company, mode, minimum, freshOnly]);
+  const shown = automationView && role ? filteredJobs.filter(job => job.role_type === role) : filteredJobs;
+  const roleLabel = roleTabs.find(([value]) => value === role)?.[1];
+
+  function showAllActiveMatches() {
+    setRole("");
+    setQuery("");
+    setStage("all");
+    setFreshOnly(false);
+    setCompany("");
+    setMode("");
+    setScore(0);
+  }
   const selected = shown.find(job => job.id === selection) || shown[0];
   const approvalKey = selected ? JSON.stringify([selected.id, selected.company, selected.title]) : "";
   const canOpen = job => job?.eligible && ["new", "materials_ready", "form_opened", "needs_manual_review"].includes(job.status);
@@ -160,7 +175,6 @@ export default function Dashboard({ account, localWorkspace = false }) {
       if (action === "settings") setSaved(true);
       if (action === "application-details") setShowApplicationDetails(false);
       if (action === "start-hands-off") {
-        setShowHandsOff(false);
         setHandsOffApproval("");
       }
       if (result.message) setNotice(result.message);
@@ -208,14 +222,6 @@ export default function Dashboard({ account, localWorkspace = false }) {
             <button className="secondary" disabled={!automationReady || !data?.application} onClick={() => setShowApplicationDetails(previous => !previous)}>
               {contactSignature ? "Application details" : "Set application details"}
             </button>
-            {!automation?.running && <button className="secondary"
-              disabled={!automationReady || search?.running || application?.running}
-              onClick={() => {
-                if (!contactSignature) {
-                  setShowApplicationDetails(true);
-                  setNotice("Confirm your application email before enabling hands-off apply.");
-                } else setShowHandsOff(value => !value);
-              }}>Set up hands-off apply</button>}
             <button className="secondary" disabled={!automationReady || search?.running || automation?.running || pending === "search"} onClick={() => act("search")}>
               {search?.running || pending === "search" ? "Searching boards…" : "Scan once"}
             </button>
@@ -230,18 +236,26 @@ export default function Dashboard({ account, localWorkspace = false }) {
           <p>Upload a PDF and select <strong>Save for automation</strong> to start applying from your account.</p>
           <button className="secondary" onClick={() => setView("Resume")}>Upload resume</button>
         </div>}
-        {error && <div role="alert" className="alert">{error} <button onClick={refresh}>Retry</button></div>}
+        {refreshError && <div role="alert" className="alert">{refreshError} <button onClick={refresh}>Retry</button></div>}
+        {error && <div role="alert" className="alert">{error}</div>}
         {notice && <p role="status" className="muted">{notice}</p>}
-        {!data && !error && <p role="status">Loading your workspace…</p>}
+        {!data && !refreshError && <p role="status">Loading your workspace…</p>}
         {data && <>
           {automationView && showApplicationDetails && data.application && <ApplicationDetails
             key={contactSignature || data.resume_sha256}
             defaults={data.application.defaults} settings={data.settings}
             signature={contactSignature} saving={pending === "application-details"}
             save={details => act("application-details", undefined, undefined, undefined, { details, approved: true })} />}
-          {automationView && showHandsOff && !automation?.running && <section className="panel hands-off-panel" aria-label="Hands-off apply">
+          {automationView && <section className="panel hands-off-panel" aria-label="Hands-off apply">
             <h2>Hands-off apply</h2>
             <p className="muted">Scans hourly and attempts up to three confirmed early-career matches per session at 90% fit or higher. Only the employers you approve are eligible.</p>
+            {handsOffRunning ? <p role="status">Hands-off apply is running.</p> : <>
+            {automation?.running ? <p>Use <strong>Stop automation</strong> above to end the current review-only session first.</p>
+              : search?.running || application?.running ? <p>Wait for the current search or application session to finish.</p>
+              : !automationReady ? <p>Save a resume for automation to enable hands-off apply.</p>
+              : !contactSignature ? <p><button className="secondary" onClick={() => setShowApplicationDetails(true)}>Set application details first</button></p>
+              : !availableBoards.length ? <p>No supported employers are available for hands-off apply.</p>
+              : <>
             <label className="upload-field">Find an employer
               <input value={boardSearch} placeholder="Search supported employers" onChange={event => setBoardSearch(event.target.value)} />
             </label>
@@ -261,16 +275,24 @@ export default function Dashboard({ account, localWorkspace = false }) {
               onChange={event => setHandsOffApproval(event.target.checked ? standingApprovalKey : "")} />
               I authorize automatic submissions using my current resume and contact details to the selected employers during this session.
             </label>
-            <button className="primary" disabled={!contactSignature || !chosenBoards.length || handsOffApproval !== standingApprovalKey || pending === "start-hands-off"}
+            </>}
+            <button className="primary" disabled={!automationReady || !contactSignature || running || !chosenBoards.length || handsOffApproval !== standingApprovalKey || Boolean(pending)}
               onClick={() => act("start-hands-off", undefined, undefined, undefined,
                 { boards: chosenBoards, resumeSha256: data.resume_sha256, contactSignature, approved: true })}>Start hands-off apply</button>
+            </>}
           </section>}
           {automationView && search?.running && <div className="search-progress" role="status">{progress || "Connecting to company career pages…"}</div>}
+          {automationView && application?.running && application.lines.some(line => /^(filled |uploaded )/.test(line)) &&
+            <div className="automation-queue" role="status">Review the prefilled form in the separate Chromium window. Complete the remaining fields and close the window when finished.</div>}
           {automationView && (automation?.running || ready > 0) && <div className="automation-queue">
             <div><strong>{handsOffRunning ? "Hands-off apply running" : `${ready} ready for review`}</strong>
               {automation?.running && <p className="muted">{automation.lines.at(-1) || "Starting automation…"}</p>}
             </div>
-            <button className="secondary" type="button" onClick={() => { setView("Automation"); setQuery(""); setStage("materials_ready"); }}>Review queue</button>
+            <button className="secondary" type="button" onClick={() => {
+              showAllActiveMatches();
+              setStage("review");
+              document.getElementById("job-results")?.scrollIntoView({ block: "start" });
+            }}>Review queue</button>
           </div>}
           {automationView && activeBatch && <div className="automation-queue" role="status"><strong>{activeBatch}</strong></div>}
           {automationView && (search || application || automation) && <section className="operations" aria-label="Pipeline activity" aria-live="polite">
@@ -311,15 +333,18 @@ export default function Dashboard({ account, localWorkspace = false }) {
             </details>
           </div> : view === "Matches" ?
             <RecommendationResults result={accountMatches} showHeading={false} /> : <div className="workspace">
-            <section className="panel results" aria-label="Job results">
+            <section id="job-results" className="panel results" aria-label="Job results">
               {view === "Automation" && <div className="role-tabs" role="group" aria-label="Role type">
-                {[["", "All roles"], ["Internship", "Internships"], ["Early career", "Early career"], ["Other eligible", "Level unclear"]].map(([value, label]) =>
-                  <button key={value} aria-pressed={role === value} onClick={() => setRole(value)}>{label}</button>)}
+                {roleTabs.map(([value, label]) =>
+                  <button key={value} aria-pressed={role === value} onClick={() => setRole(value)}>
+                    {label} ({value ? filteredJobs.filter(job => job.role_type === value).length : filteredJobs.length})
+                  </button>)}
               </div>}
               <div className="filters">
                 <input aria-label="Find a job" placeholder="Search company, title, or location" value={query} onChange={event => setQuery(event.target.value)} />
                 <select aria-label="Filter by status" value={stage} onChange={event => setStage(event.target.value)}>
                   <option value="all">All statuses</option>
+                  {automationView && <option value="review">Review queue</option>}
                   {Object.entries(statuses).filter(([value]) => automationView || !["new", "materials_ready", "skipped"].includes(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
                 <select aria-label="Sort jobs" value={sort} onChange={event => setSort(event.target.value)}>
@@ -371,6 +396,7 @@ export default function Dashboard({ account, localWorkspace = false }) {
               </section>}
               <div className="queue-label">
                 {shown.length} {shown.length === 1 ? "opening" : "openings"} across {new Set(shown.map(job => job.company)).size} employers
+                {automationView && shown.length !== eligibleCount && ` · ${eligibleCount} active matches total`}
               </div>
               {shown.length ? <ul className="queue">{shown.map(job => <li key={job.id}>
                 {canOpen(job) && <input className="batch-check" type="checkbox" aria-label={`Select ${job.title} at ${job.company} for batch`}
@@ -386,7 +412,19 @@ export default function Dashboard({ account, localWorkspace = false }) {
                   <span className="job-copy"><strong>{job.title}</strong>{job.fresh && <span className="badge fresh-badge">New</span>}<small>{job.company}{job.location && ` · ${job.location}`}</small></span>
                   <span className="score">{job.score == null ? "—" : `${job.score}%`}</span>
                 </button>
-              </li>)}</ul> : <div className="empty"><strong>{view === "Automation" ? "No matches in this view" : "No tracked applications in this view"}</strong><p>{query || stage !== "all" ? "Try a different filter." : view === "Automation" ? (eligibleCount && freshOnly ? "No fresh openings in this scan. Choose All active matches to see earlier results." : "Scan career pages for openings in your search area.") : "Opened or submitted applications appear here."}</p></div>}
+              </li>)}</ul> : <div className="empty">
+                <strong>{automationView ? "No matches in this view" : "No tracked applications in this view"}</strong>
+                {automationView && eligibleCount > 0 ? <>
+                  <p>{role && filteredJobs.length ? `No openings under “${roleLabel}” with your current filters.` : "Your current filters hide all active matches."}</p>
+                  {role && filteredJobs.length > 0
+                    ? <button className="secondary" onClick={() => setRole("")}>Show all roles ({filteredJobs.length})</button>
+                    : <button className="secondary" onClick={showAllActiveMatches}>Show all active matches ({eligibleCount})</button>}
+                </> : automationView && automationReady && !localWorkspace ? <>
+                  <p>{search?.running ? "Checking openings against your saved automation resume…" : "Load previously scanned openings and score them against your saved automation resume, or use Scan once to check career pages."}</p>
+                  <button className="secondary" disabled={running || Boolean(pending)} onClick={() => act("catalog-matches")}>Load catalog matches</button>
+                  {!search?.running && search?.exitCode !== 0 && search?.exitCode != null && <p role="alert">Could not finish checking openings. Try again.</p>}
+                </> : <p>{automationView ? (automationReady ? "Scan career pages for openings in your search area." : "Save your resume for automation to find openings.") : query.trim() || stage !== "all" ? "Try a different filter." : "Opened or submitted applications appear here."}</p>}
+              </div>}
             </section>
 
             <section id="job-detail" className="panel detail" aria-label="Selected job">
@@ -411,15 +449,19 @@ export default function Dashboard({ account, localWorkspace = false }) {
                     {automation?.running && selected.status !== "materials_ready" && <p className="muted">Wait for background preparation to finish this resume.</p>}
                   </> : <p className="muted">This posting needs manual review. Auto-submit requires a supported form, a fit score of at least 85%, and no recorded skill gaps.</p>)}
                   <div className="job-primary">
-                    {applicationMode === "manual" ? (localWorkspace ?
-                      <button className="primary" disabled={!canOpen(selected) || handsOffRunning || application?.running || pending === "apply"}
-                        onClick={() => act("apply", selected.id)}>{application?.running ? "Application in progress" : "Open & prefill"}</button> : null) :
+                    {applicationMode === "manual" ? (data.desktop_prefill ?
+                      <button className="primary" disabled={!canOpen(selected) || application?.running || pending === "apply"}
+                        onClick={() => act("apply", selected.id)}>
+                        {application?.running || pending === "apply" ? "Review in progress" : handsOffRunning ? "Stop automation & prefill" : "Open & prefill"}
+                      </button> : null) :
                       <button className="primary" disabled={!canAuto(selected) || approvedJob !== approvalKey ||
                         handsOffRunning || application?.running || pending === "approved-auto-submit"}
                         onClick={() => act("approved-auto-submit", selected.id, undefined, undefined,
                           { approved: true, company: selected.company, title: selected.title })}>Submit approved application</button>}
-                    {/^https?:\/\//i.test(selected.url || "") && <a href={selected.url} target="_blank" rel="noreferrer">{!localWorkspace && applicationMode === "manual" ? "Apply on employer site ↗" : "View posting ↗"}</a>}
+                    {/^https?:\/\//i.test(selected.url || "") && <a href={selected.url} target="_blank" rel="noreferrer">{!data.desktop_prefill && applicationMode === "manual" ? "Apply on employer site ↗" : "View posting ↗"}</a>}
                   </div>
+                  {applicationMode === "manual" && data.desktop_prefill && handsOffRunning && application?.running &&
+                    <p role="status">Waiting for hands-off automation to stop. The review window opens when it finishes.</p>}
                 </div>
                 {selected.application_note && <p className="level-note">{selected.application_note}</p>}
                 <div className="fit"><div><strong>Resume fit</strong><span>{selected.score ?? "—"}{selected.score == null ? "" : "%"}</span></div><progress max="100" value={selected.score ?? 0} aria-label="Resume fit" /><p>{selected.reason || "No score available."}</p></div>
@@ -431,7 +473,12 @@ export default function Dashboard({ account, localWorkspace = false }) {
                     disabled={pending === "status"} onClick={() => act("status", selected.id, "applied")}>I submitted this application</button>}
                   <label>Status<select value={selected.status} disabled={pending === "status"} onChange={event => act("status", selected.id, event.target.value)}>
                     {(!["new", "applied", "interview", "offer", "rejected", "skipped"].includes(selected.status)) && <option value={selected.status}>{statuses[selected.status]}</option>}
-                    {["new", "applied", "interview", "offer", "rejected", "skipped"].map(value => <option key={value} value={value}>{statuses[value]}</option>)}
+                    {["new", "applied", "interview", "offer", "rejected", "skipped"]
+                      .filter(value => value === selected.status || (
+                        (value !== "new" || selected.eligible) &&
+                        (!["new", "skipped"].includes(value) || resettableStatuses.includes(selected.status))
+                      ))
+                      .map(value => <option key={value} value={value}>{statuses[value]}</option>)}
                   </select></label>
                 </div>
               </> : <div className="empty">Select an opening to see its resume fit and review actions.</div>}

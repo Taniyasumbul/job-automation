@@ -67,6 +67,16 @@ def set_status(job_id, status, materials_dir=None):
                       (status, datetime.now().isoformat(timespec="seconds"), job_id))
 
 
+def change_review_status(job_id, status):
+    with conn() as connection:
+        return connection.execute(
+            "UPDATE jobs SET status=?, updated=? WHERE id=? "
+            "AND (? != 'new' OR verdict='eligible') "
+            "AND status IN ('new','materials_ready','needs_manual_review','skipped')",
+            (status, datetime.now().isoformat(timespec="seconds"), job_id, status),
+        ).rowcount == 1
+
+
 def get(job_id):
     with conn() as c:
         return c.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()

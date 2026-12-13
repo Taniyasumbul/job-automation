@@ -115,7 +115,7 @@ def recommend(content, location="", target_role=""):
             continue
         if profile.search_area.locations and not profile.search_area.accepts(job.location, job.remote):
             continue
-        if profile.seniority in {"intern_or_new_grad", "junior"} and jd_scorer.SENIOR_TITLE.search(job.title):
+        if jd_scorer.is_seniority_mismatch(job.title, profile):
             continue
         fit = jd_scorer.assess(job.title, job.description, profile, settings=settings) if job.description.strip() else None
         if fit and fit.hard_mismatch:

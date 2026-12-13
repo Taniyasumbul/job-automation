@@ -56,7 +56,6 @@ export async function POST(request) {
     const result = JSON.parse(output);
     if (!result.error) {
       result.resumeFile = file.name.split(/[\\/]/).pop().slice(0, 120);
-      result.profileSaved = await saveVisitorProfile(result);
       if (uploadScope) {
         if ((await currentVisitor())?.email !== account.email) {
           return Response.json({ error: "Sign in again before saving your automation resume." }, { status: 401 });
@@ -69,6 +68,7 @@ export async function POST(request) {
         });
         result.savedForAutomation = true;
       }
+      result.profileSaved = await saveVisitorProfile(result);
     }
     return Response.json(result, { status: result.error ? 422 : 200, headers: { "Cache-Control": "no-store" } });
   } catch {

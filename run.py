@@ -40,6 +40,9 @@ def main(argv):
         print(p.model_dump_json(indent=2, exclude={"resume_text"}))
     elif cmd == "rescore":
         print(pipeline.rescore_stored(need_profile()))
+    elif cmd == "catalog-matches":
+        count = pipeline.load_catalog_matches(need_profile())
+        print(f"Loaded catalog results · {count} active automation matches")
     elif cmd == "search":
         p = need_profile()
         stats = pipeline.run_search(p)

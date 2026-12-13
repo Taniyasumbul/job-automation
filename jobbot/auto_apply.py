@@ -244,6 +244,13 @@ def open_and_fill(job_id: str, check: bool = False) -> list[str]:
                         page.wait_for_timeout(random.randint(900, 1600))
         if page.locator('iframe[src*="captcha"]:visible, [id*="captcha"]:visible').count():
             log = ["Review: CAPTCHA requires manual completion"]
+            forms = [
+                form for form in page.locator("form:visible").all()
+                if form.locator('input[type="email"], input[autocomplete="email"]').count()
+                and form.locator('input[type="file"]').count()
+            ]
+            if len(forms) == 1:
+                log.extend(fill(page, v, application_form=forms[0]))
         else:
             log = fill(page, v)
         log.extend(f"Review skill: {skill}" for skill in missing)
