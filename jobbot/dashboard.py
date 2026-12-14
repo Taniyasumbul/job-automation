@@ -4,6 +4,7 @@ import re
 from dataclasses import asdict
 import sys
 from contextlib import closing
+from pydantic import ValidationError
 
 from . import db, jd_scorer, pipeline, resume_parser, sources, tracker
 from .settings import ApplicationDetails, Settings, contact_signature, load_settings, save_settings
@@ -108,13 +109,30 @@ def main(args):
         require_application_settings()
         return
     if args == ["application-details"]:
-        details = ApplicationDetails.model_validate_json(sys.stdin.read())
+        try:
+            details = ApplicationDetails.model_validate_json(sys.stdin.read())
+        except ValidationError as error:
+            field = error.errors(include_input=False)[0]["loc"][-1:]
+            message = {
+                ("email",): "Enter a valid application email.",
+                ("phone",): "Enter a valid application phone number with its country code.",
+                ("first_name",): "Enter your first name (up to 100 characters).",
+                ("earliest_start_date",): "Choose a valid earliest start date.",
+            }.get(field, "Check the application details and shorten any long entries.")
+            print(json.dumps({"error": message, "status": 422}))
+            return
+        try:
+            profile = resume_parser.ensure_current_profile()
+        except FileNotFoundError:
+            print(json.dumps({"error": "Upload your PDF with Save for automation checked before saving application details.", "status": 409}))
+            return
         settings = load_settings()
         for key in ("work_authorization", "sponsorship_required", "earliest_start_date"):
             setattr(settings, key, getattr(details, key))
         settings.application_contact = details.contact
-        settings.application_resume_sha256 = resume_parser.ensure_current_profile().resume_sha256
+        settings.application_resume_sha256 = profile.resume_sha256
         save_settings(settings)
+        print(json.dumps({"message": "Application details confirmed."}))
         return
     if args == ["settings"]:
         settings = Settings.model_validate_json(sys.stdin.read())

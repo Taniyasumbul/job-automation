@@ -106,16 +106,19 @@ export async function POST(request) {
         return Response.json({ error: "Review and confirm the application details before saving." }, { status: 400 });
       }
       try {
-        await new Promise((resolve, reject) => {
+        const output = await new Promise((resolve, reject) => {
           const child = execFile(python, ["-m", "jobbot.dashboard", "application-details"], { cwd: root, env, timeout: 10000 },
-            error => error ? reject(error) : resolve());
+            (error, stdout) => error ? reject(error) : resolve(stdout));
           child.stdin.on("error", reject);
           child.stdin.end(JSON.stringify(details));
         });
-      } catch {
-        return Response.json({ error: "Check the application email, phone and other required fields." }, { status: 400 });
+        const result = JSON.parse(output);
+        if (result.error) return Response.json({ error: result.error }, { status: result.status });
+        return Response.json(result);
+      } catch (error) {
+        console.error("Application details save failed", { code: error.code, signal: error.signal });
+        return Response.json({ error: "Could not save application details. Try again in a moment." }, { status: 503 });
       }
-      return Response.json({ message: "Application details confirmed." });
     }
     if (["start-hands-off", "approved-auto-batch", "approved-auto-submit", "batch", "apply"].includes(action)) {
       try {
