@@ -16,7 +16,11 @@ export default function RecommendationResults({ result, showHeading = true }) {
               {!!job.matched.length && <p>Matched skills: {job.matched.join(", ")}</p>}
               <a href={job.url} target="_blank" rel="noreferrer">View posting ↗</a>
             </li>)}
-          </ul> : <p className="muted">No scored matches for this resume and location. Check related postings below or try a different job title or location.</p>}
+          </ul> : <p className="muted">{result.catalogSize === 0
+            ? "The job catalog had no listings when this search ran. Once listings load, upload your resume again to refresh your matches."
+            : result.related?.length
+              ? "No scored matches for this resume and location. Review the related postings below."
+              : "No scored matches for this resume and location. Try a different job title or search country."}</p>}
         </section>
         {!!result.related?.length && <section aria-label="Related postings">
           <h2>Related postings</h2>

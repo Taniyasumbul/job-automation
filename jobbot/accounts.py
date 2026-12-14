@@ -162,6 +162,8 @@ def session(action, data):
                 for key in ("count", "relatedCount"):
                     value = profile.get(key)
                     summary[key] = max(0, value) if type(value) is int else 0
+                if type(profile.get("catalogSize")) is int:
+                    summary["catalogSize"] = max(0, profile["catalogSize"])
             with transaction(connection):
                 saved = connection.execute(
                     "INSERT INTO profiles (email, profile) "

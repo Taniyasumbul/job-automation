@@ -37,9 +37,9 @@ export async function saveVisitorProfile(profile) {
   const token = (await cookies()).get(visitorCookie)?.value;
   if (!token) return false;
   try {
-    const { candidateName, graduation, skills, roles, locations, resumeFile, jobs, related, count, relatedCount } = profile;
+    const { candidateName, graduation, skills, roles, locations, resumeFile, jobs, related, count, relatedCount, catalogSize } = profile;
     return (await accountCommand("save-profile", {
-      token, profile: { candidateName, graduation, skills, roles, locations, resumeFile, jobs, related, count, relatedCount },
+      token, profile: { candidateName, graduation, skills, roles, locations, resumeFile, jobs, related, count, relatedCount, catalogSize },
     })).saved === true;
   } catch {
     return false;

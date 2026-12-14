@@ -17,8 +17,8 @@ COPY frontend/package*.json ./frontend/
 RUN npm --prefix frontend ci --no-audit --no-fund
 COPY frontend/ ./frontend/
 COPY jobbot/ ./jobbot/
-COPY companies.yaml run.py ./
+COPY companies.yaml run.py docker-start.sh ./
 RUN mkdir -p /app/data && npm --prefix frontend run build
 
 WORKDIR /app/frontend
-CMD ["node", "node_modules/next/dist/bin/next", "start", "--hostname", "0.0.0.0"]
+CMD ["sh", "/app/docker-start.sh"]

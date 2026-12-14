@@ -52,6 +52,8 @@ def _job_rows():
         return []
     with closing(sqlite3.connect(CATALOG.resolve().as_uri() + "?mode=ro", uri=True)) as con:
         con.row_factory = sqlite3.Row
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone():
+            return []
         return con.execute(
             "SELECT id, company, title, location, remote, url, description, posted "
             "FROM jobs ORDER BY first_seen DESC"
@@ -98,13 +100,15 @@ def recommend(content, location="", target_role=""):
         profile.title_keywords = [target_role, *exact_keywords]
     profile.title_keywords = list(dict.fromkeys(profile.title_keywords))
     profile.top_skills = list(dict.fromkeys(profile.top_skills))
-    identity = {"candidateName": candidate.contact.name[:120], "graduation": profile.graduation}
+    rows = _job_rows()
+    identity = {"candidateName": candidate.contact.name[:120], "graduation": profile.graduation,
+                "catalogSize": len(rows)}
     matches, related = [], []
     if not profile.title_keywords:
         return {**identity, "roles": [], "skills": profile.top_skills[:24], "locations": profile.search_area.locations,
                 "jobs": [], "count": 0, "related": [], "relatedCount": 0}
     seen_urls = set()
-    for row in _job_rows():
+    for row in rows:
         url = row["url"] or ""
         parsed = urlsplit(url)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname or url in seen_urls:

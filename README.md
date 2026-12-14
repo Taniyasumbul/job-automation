@@ -55,7 +55,7 @@ For durable sign-in on a Free web service, create a Neon PostgreSQL project and 
 
 The Free service still uses ephemeral storage for uploaded automation PDFs, the shared job catalog and application tracking. Neon account storage alone does not preserve those files.
 
-After the first deploy, open the Render Shell and run `cd /app && .venv/bin/python -m jobbot.seed_catalog`. This imports listings from supported public ATS feeds into the shared catalog so fresh accounts have jobs to match against. Create a fresh account using the service URL. Back up the persistent disk and keep this service on one instance while it uses SQLite. Local accounts, resumes, and browser sessions are excluded from the container.
+The Docker service loads public ATS listings in the background when it starts with an empty catalog. Watch the service logs for `Catalog seed finished`, then upload a resume to match against the new listings. On plans with Render Shell you can also run `cd /app && .venv/bin/python -m jobbot.seed_catalog` manually. Back up any persistent disk and keep this service on one instance while it uses SQLite. Local accounts, resumes, and browser sessions are excluded from the container.
 
 Use the employer posting link for manual review on the hosted dashboard. The visible Playwright review window is available from the local launcher.
 
