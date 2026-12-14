@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import LoginForm from "./login/form";
 import AccountMenu from "./account-menu";
+import Brand from "./brand";
 import ApplicationDetails from "./application-details";
 import ResumeRecommendations from "./recommend/upload";
 import RecommendationResults, { hasMatches } from "./recommend/results";
@@ -194,7 +195,7 @@ export default function Dashboard({ account, localWorkspace = false }) {
   return (
     <div className="shell">
       <header className="navigation workspace-navigation">
-        <div className="brand"><span className="brand-icon" aria-hidden="true">↗</span><span>Job Search</span></div>
+        <Brand />
         <nav aria-label="Workspace">
           {views.map(name => (
             <button key={name} className={view === name ? "nav active" : "nav"}

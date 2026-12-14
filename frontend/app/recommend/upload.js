@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AccountMenu from "../account-menu";
+import Brand from "../brand";
 import RecommendationResults, { hasMatches } from "./results";
 
 export default function ResumeRecommendations({ embedded = false, account, onAnalysis, onViewMatches, allowAutomation = false }) {
@@ -45,7 +46,7 @@ export default function ResumeRecommendations({ embedded = false, account, onAna
   const profile = result || account?.profile;
 
   return <>
-    {!embedded && <header className="navigation"><div className="brand"><span className="brand-icon" aria-hidden="true">↗</span> Job Search</div><nav aria-label="Account"><AccountMenu account={account} /></nav></header>}
+    {!embedded && <header className="navigation"><Brand /><nav aria-label="Account"><AccountMenu account={account} /></nav></header>}
     <Container className={embedded ? "recommend embedded-resume" : "recommend"}>
       {!embedded && <header className="top"><h1>Find jobs for your resume</h1></header>}
       <form ref={fields} className="panel upload-panel" onSubmit={analyze}>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Brand from "../brand";
 
 export default function LoginForm({ embedded = false }) {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function LoginForm({ embedded = false }) {
   }
 
   return <>
-    {!embedded && <header className="navigation"><div className="brand"><span className="brand-icon" aria-hidden="true">↗</span> Job Search</div></header>}
+    {!embedded && <header className="navigation"><Brand /></header>}
     <Container className={embedded ? "visitor-login embedded-resume" : "visitor-login"}>
       <Heading>{register ? "Create your account" : embedded ? "Sign in to upload a resume" : "Sign in"}</Heading>
       <p className="muted">Sign in to upload your resume and see job matches.</p>
