@@ -8,7 +8,8 @@ export default function RecommendationResults({ result, showHeading = true }) {
         <section aria-label="Recommended jobs">
           {showHeading && <h2>Job matches</h2>}
           <p className="muted">Based on {source || "your uploaded resume"}</p>
-          <p className="muted">{result.count} in the scanned catalog{result.locations.length ? ` · ${result.locations.join(", ")}` : ""}{result.count > result.jobs.length ? ` · Top ${result.jobs.length} shown` : ""}</p>
+          <p className="muted">{result.count} scored matches{result.locations.length ? ` · ${result.locations.join(", ")}` : ""}{result.count > result.jobs.length ? ` · Top ${result.jobs.length} shown` : ""}</p>
+          {Number.isInteger(result.catalogSize) && <p className="muted">{result.catalogLocationCount} listings in your search area · {result.catalogSize} listings in the catalog at search time</p>}
           {result.jobs.length ? <ul className="recommend-jobs">
             {result.jobs.map(job => <li className="panel" key={job.url}>
               <div><strong>{job.title}</strong><span className="score">{job.score}% fit</span></div>

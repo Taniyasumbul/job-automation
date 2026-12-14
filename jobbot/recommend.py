@@ -101,14 +101,20 @@ def recommend(content, location="", target_role=""):
     profile.title_keywords = list(dict.fromkeys(profile.title_keywords))
     profile.top_skills = list(dict.fromkeys(profile.top_skills))
     rows = _job_rows()
+    locations = [(row["location"] or "", bool(row["remote"])) for row in rows]
+    location_allowed = {location: not profile.search_area.locations or profile.search_area.accepts(*location)
+                        for location in set(locations)}
+    location_count = sum(location_allowed[location] for location in locations)
     identity = {"candidateName": candidate.contact.name[:120], "graduation": profile.graduation,
-                "catalogSize": len(rows)}
+                "catalogSize": len(rows), "catalogLocationCount": location_count}
     matches, related = [], []
     if not profile.title_keywords:
         return {**identity, "roles": [], "skills": profile.top_skills[:24], "locations": profile.search_area.locations,
                 "jobs": [], "count": 0, "related": [], "relatedCount": 0}
     seen_urls = set()
-    for row in rows:
+    for row, location in zip(rows, locations):
+        if not location_allowed[location]:
+            continue
         url = row["url"] or ""
         parsed = urlsplit(url)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname or url in seen_urls:
@@ -116,8 +122,6 @@ def recommend(content, location="", target_role=""):
         job = sources.Job(row["id"], row["company"], row["title"], row["location"] or "",
                           bool(row["remote"]), url, url, row["description"] or "", row["posted"])
         if not any(jd_scorer.mentions(job.title, term) for term in profile.title_keywords):
-            continue
-        if profile.search_area.locations and not profile.search_area.accepts(job.location, job.remote):
             continue
         if jd_scorer.is_seniority_mismatch(job.title, profile):
             continue
