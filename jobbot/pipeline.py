@@ -1,6 +1,7 @@
 """Search pipeline: fetch -> filter by profile -> score fit (Claude, or keywords as fallback)."""
 import concurrent.futures as cf
 import json
+import os
 import re
 import random
 import sqlite3
@@ -175,7 +176,8 @@ def run_search(profile: Profile, progress=print, cancelled=lambda: False) -> dic
     def listings(discover, arguments):
         return list(discover(arguments))
 
-    with cf.ThreadPoolExecutor(max_workers=8) as pool, cf.ThreadPoolExecutor(max_workers=6) as details:
+    hosted = os.getenv("RENDER") == "true"
+    with cf.ThreadPoolExecutor(max_workers=2 if hosted else 8) as pool, cf.ThreadPoolExecutor(max_workers=1 if hosted else 6) as details:
         futures = {pool.submit(listings, discover, arg): name for name, discover, arg in providers}
         for scanned, future in enumerate(cf.as_completed(futures), start=1):
             if cancelled():

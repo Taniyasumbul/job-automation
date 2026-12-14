@@ -72,8 +72,11 @@ export async function GET(request) {
         // Fall back to launching Python directly if the local API is unavailable.
       }
     }
-    const { stdout } = await execute(python, ["-m", "jobbot.dashboard"], { cwd: root, env, timeout: 15000, maxBuffer: 8 * 1024 * 1024 });
-    return Response.json({ ...JSON.parse(stdout), operations: state, desktop_prefill: supportsDesktopPrefill(request, scope) });
+    scope.snapshotRequest ??= execute(python, ["-m", "jobbot.dashboard"], {
+      cwd: root, env, timeout: 25000, maxBuffer: 8 * 1024 * 1024,
+    }).then(({ stdout }) => JSON.parse(stdout)).finally(() => { delete scope.snapshotRequest; });
+    const snapshot = await scope.snapshotRequest;
+    return Response.json({ ...snapshot, operations: state, desktop_prefill: supportsDesktopPrefill(request, scope) });
   } catch (error) {
     const pythonError = error.stderr?.trim().split("\n").at(-1)?.match(/^[\w.]+(?:Error|Exception):/)?.[0];
     console.error("Workspace snapshot failed", { code: error.code, signal: error.signal, pythonError });

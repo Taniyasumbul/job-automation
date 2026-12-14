@@ -102,10 +102,16 @@ export default function Dashboard({ account, localWorkspace = false }) {
   const standingApprovalKey = JSON.stringify([data?.resume_sha256, contactSignature, chosenBoards]);
   const running = Boolean(search?.running || application?.running || automation?.running);
   useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(refresh, 2400);
-    return () => clearInterval(timer);
-  }, [refresh, running]);
+    if (!running && !refreshError) return;
+    let stopped = false;
+    let timer;
+    async function poll() {
+      await refresh();
+      if (!stopped) timer = setTimeout(poll, 5000);
+    }
+    timer = setTimeout(poll, 5000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [refresh, running, refreshError]);
 
   const area = data?.search_area;
   const areaLabel = area?.locations.join(", ") || "Any onsite location";

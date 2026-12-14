@@ -24,9 +24,14 @@ def snapshot():
     fresh = set(pipeline.last_search_ids() or [])
     eligible = set(json.loads(pipeline.CURRENT_MATCHES.read_text())) if pipeline.CURRENT_MATCHES.exists() else fresh
     with closing(db.conn()) as connection:
+        discovered = connection.execute("SELECT count(*) FROM jobs").fetchone()[0]
         rows = connection.execute(
             "SELECT id, title, company, location, remote, url, apply_url, CASE WHEN verdict = 'eligible' AND score >= 85 THEN description ELSE '' END AS description, score, verdict, reason, status, matched, missing, work_mode AS listed_mode, application_notes.note AS application_note "
-            "FROM jobs LEFT JOIN job_modes ON jobs.id = job_modes.job_id LEFT JOIN application_notes ON jobs.id = application_notes.job_id ORDER BY score DESC NULLS LAST, first_seen DESC"
+            "FROM jobs LEFT JOIN job_modes ON jobs.id = job_modes.job_id LEFT JOIN application_notes ON jobs.id = application_notes.job_id "
+            "WHERE status NOT IN ('new','filtered') "
+            "OR (verdict = 'eligible' AND id IN (SELECT value FROM json_each(?))) "
+            "ORDER BY score DESC NULLS LAST, first_seen DESC",
+            (json.dumps(list(eligible)),),
         ).fetchall()
     jobs = []
     for row in rows:
@@ -82,7 +87,7 @@ def snapshot():
         "resume_sha256": digest,
         "search_area": asdict(area),
         "companies": len(sources.active_companies()),
-        "discovered": len(rows),
+        "discovered": discovered,
         "jobs": jobs,
     }
 
