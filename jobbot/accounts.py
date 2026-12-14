@@ -1,4 +1,4 @@
-"""Local visitor accounts. Visitor authentication never grants owner access."""
+"""Visitor accounts backed by local SQLite or hosted PostgreSQL."""
 import hashlib
 import hmac
 import json
@@ -17,9 +17,44 @@ from .resume_parser import SHARED_DATA_DIR
 ACCOUNTS = Path(os.environ.get("JOBBOT_ACCOUNTS_DB", SHARED_DATA_DIR / "visitor_accounts.db"))
 SESSION_SECONDS = 7 * 24 * 60 * 60
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+DATABASE_URL = os.getenv("JOBBOT_ACCOUNTS_DATABASE_URL", "").strip()
+SCHEMA = (
+    "CREATE TABLE IF NOT EXISTS accounts (email TEXT PRIMARY KEY, salt {binary} NOT NULL, digest {binary} NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS sessions (token_hash {binary} PRIMARY KEY, email TEXT NOT NULL, expires BIGINT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS attempts (email TEXT PRIMARY KEY, window_started BIGINT NOT NULL, count INTEGER NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS profiles (email TEXT PRIMARY KEY, profile TEXT NOT NULL)",
+)
+
+
+class PostgresAccounts:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, statement, parameters=()):
+        return self.connection.execute(statement.replace("?", "%s"), parameters)
+
+    def transaction(self):
+        return self.connection.transaction()
+
+    def close(self):
+        self.connection.close()
 
 
 def connect():
+    if DATABASE_URL:
+        import psycopg
+
+        connection = psycopg.connect(DATABASE_URL, connect_timeout=8, autocommit=True, prepare_threshold=None)
+        try:
+            if connection.execute("SELECT to_regclass('profiles')").fetchone()[0] is None:
+                with connection.transaction():
+                    connection.execute("SELECT pg_advisory_xact_lock(719842013)")
+                    for statement in SCHEMA:
+                        connection.execute(statement.format(binary="BYTEA"))
+        except BaseException:
+            connection.close()
+            raise
+        return PostgresAccounts(connection)
     ACCOUNTS.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(ACCOUNTS, timeout=5)
     connection.executescript("""
@@ -29,6 +64,10 @@ def connect():
         CREATE TABLE IF NOT EXISTS profiles (email TEXT PRIMARY KEY, profile TEXT NOT NULL);
     """)
     return connection
+
+
+def transaction(connection):
+    return connection.transaction() if isinstance(connection, PostgresAccounts) else connection
 
 
 def derive(password, salt):
@@ -50,34 +89,34 @@ def authenticate(action, data):
         raise ValueError("Use at least 10 characters for your password.")
     now = int(time.time())
     with closing(connect()) as connection:
-        with connection:
-            connection.execute(
-                """INSERT INTO attempts VALUES (?, ?, 1)
+        window = "window_started" if isinstance(connection, PostgresAccounts) else "window"
+        with transaction(connection):
+            count = connection.execute(
+                f"""INSERT INTO attempts (email, {window}, count) VALUES (?, ?, 1)
                 ON CONFLICT(email) DO UPDATE SET
-                  window = CASE WHEN attempts.window < ? THEN excluded.window ELSE attempts.window END,
-                  count = CASE WHEN attempts.window < ? THEN 1 ELSE attempts.count + 1 END""",
+                  {window} = CASE WHEN attempts.{window} < ? THEN excluded.{window} ELSE attempts.{window} END,
+                  count = CASE WHEN attempts.{window} < ? THEN 1 ELSE attempts.count + 1 END
+                RETURNING count""",
                 (email, now, now - 900, now - 900),
-            )
-            count = connection.execute("SELECT count FROM attempts WHERE email=?", (email,)).fetchone()[0]
+            ).fetchone()[0]
         if count > 8:
             raise ValueError("Too many attempts. Please try again in 15 minutes.")
         row = connection.execute("SELECT salt, digest FROM accounts WHERE email=?", (email,)).fetchone()
         if action == "register":
             salt = secrets.token_bytes(16)
             digest = derive(password, salt)
-            try:
-                with connection:
-                    connection.execute("INSERT INTO accounts VALUES (?, ?, ?)", (email, salt, digest))
-            except sqlite3.IntegrityError:
-                raise ValueError("This account already exists. Try signing in.") from None
         else:
             salt, expected = row or (b"\0" * 16, b"\0" * 64)
             matches = hmac.compare_digest(derive(password, salt), expected)
             if not row or not matches:
                 raise ValueError("Email or password is incorrect.")
         token = secrets.token_urlsafe(32)
-        with connection:
-            connection.execute("DELETE FROM attempts WHERE email=? OR window < ?", (email, now - 900))
+        with transaction(connection):
+            if action == "register" and not connection.execute(
+                "INSERT INTO accounts VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING", (email, salt, digest)
+            ).rowcount:
+                raise ValueError("This account already exists. Try signing in.")
+            connection.execute(f"DELETE FROM attempts WHERE email=? OR {window} < ?", (email, now - 900))
             connection.execute("DELETE FROM sessions WHERE expires <= ?", (now,))
             connection.execute("INSERT INTO sessions VALUES (?, ?, ?)", (token_hash(token), email, now + SESSION_SECONDS))
     return {"token": token, "maxAge": SESSION_SECONDS}
@@ -85,11 +124,11 @@ def authenticate(action, data):
 
 def session(action, data):
     token = data.get("token")
-    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token) or not ACCOUNTS.is_file():
+    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token) or (not DATABASE_URL and not ACCOUNTS.is_file()):
         return {"authenticated": False}
     with closing(connect()) as connection:
         if action == "logout":
-            with connection:
+            with transaction(connection):
                 connection.execute("DELETE FROM sessions WHERE token_hash=?", (token_hash(token),))
             return {"authenticated": False}
         digest = token_hash(token)
@@ -123,10 +162,11 @@ def session(action, data):
                 for key in ("count", "relatedCount"):
                     value = profile.get(key)
                     summary[key] = max(0, value) if type(value) is int else 0
-            with connection:
+            with transaction(connection):
                 saved = connection.execute(
-                    "INSERT OR REPLACE INTO profiles (email, profile) "
-                    "SELECT email, ? FROM sessions WHERE token_hash=? AND expires > ?",
+                    "INSERT INTO profiles (email, profile) "
+                    "SELECT email, ? FROM sessions WHERE token_hash=? AND expires > ? "
+                    "ON CONFLICT(email) DO UPDATE SET profile=excluded.profile",
                     (json.dumps(summary, ensure_ascii=False), digest, now),
                 ).rowcount == 1
             return {"authenticated": saved, "saved": saved}

@@ -9,7 +9,7 @@ const python = path.join(root, ".venv", "bin", "python");
 export function accountCommand(action, fields) {
   return new Promise((resolve, reject) => {
     const worker = execFile(python, ["-m", "jobbot.accounts", action],
-      { cwd: root, timeout: 8000, maxBuffer: 256 * 1024 }, (error, stdout) => {
+      { cwd: root, timeout: 15000, maxBuffer: 256 * 1024 }, (error, stdout) => {
         if (error) return reject(error);
         try { resolve(JSON.parse(stdout)); } catch (parseError) { reject(parseError); }
       });

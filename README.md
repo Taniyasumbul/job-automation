@@ -51,6 +51,10 @@ The homepage shows visitor sign-in and then resume results at the same URL. Each
 
 Create a Web Service from this repository with the Docker runtime and leave Root Directory and Docker Command blank. Use a paid instance with a persistent disk mounted at `/app/data`. Configure the health check path as `/`. The container uses Render's `PORT` automatically.
 
+For durable sign-in on a Free web service, create a Neon PostgreSQL project and add its pooled connection string as `JOBBOT_ACCOUNTS_DATABASE_URL` under the Render service's **Environment** settings. Keep the SSL settings from Neon's connection string. The app creates the account tables on first use. This stores accounts, sessions and extracted resume summaries in Neon. Local SQLite accounts are separate. A hosted account lost before configuring Neon needs to be registered again unless you have a backup.
+
+The Free service still uses ephemeral storage for uploaded automation PDFs, the shared job catalog and application tracking. Neon account storage alone does not preserve those files.
+
 After the first deploy, open the Render Shell and run `cd /app && .venv/bin/python -m jobbot.seed_catalog`. This imports listings from supported public ATS feeds into the shared catalog so fresh accounts have jobs to match against. Create a fresh account using the service URL. Back up the persistent disk and keep this service on one instance while it uses SQLite. Local accounts, resumes, and browser sessions are excluded from the container.
 
 Use the employer posting link for manual review on the hosted dashboard. The visible Playwright review window is available from the local launcher.
