@@ -237,7 +237,11 @@ export default function Dashboard({ account, localWorkspace = false }) {
           <p>Upload a PDF and select <strong>Save for automation</strong> to start applying from your account.</p>
           <button className="secondary" onClick={() => setView("Resume")}>Upload resume</button>
         </div>}
-        {refreshError && <div role="alert" className="alert">{refreshError} <button onClick={refresh}>Retry</button></div>}
+        {refreshError && <div role="alert" className="alert">
+          {view === "Resume" || view === "Matches"
+            ? "Automation workspace could not load. Resume upload and job matches are still available."
+            : refreshError} <button onClick={refresh}>Retry workspace</button>
+        </div>}
         {error && <div role="alert" className="alert">{error}</div>}
         {notice && <p role="status" className="muted">{notice}</p>}
         {!data && !refreshError && <p role="status">Loading your workspace…</p>}
@@ -305,12 +309,13 @@ export default function Dashboard({ account, localWorkspace = false }) {
           </section>}
 
           {view === "Tracker" && <p className="tracker-download"><a href={workspaceApi + (localWorkspace ? "&" : "?") + "download=applications"} download>Download applications.csv ↓</a></p>}
-          {view === "Resume" ? <div className="resume-tab">
+        </>}
+        {view === "Resume" ? <div className="resume-tab">
             {account ? <ResumeRecommendations key={account.email} embedded account={account} allowAutomation={!localWorkspace}
               onAnalysis={result => { setLastAnalysis({ email: account.email, result }); if (result.savedForAutomation) refresh(); }} onViewMatches={() => setView("Matches")} />
               : <LoginForm embedded />}
             {!matchesAvailable && <p className="muted">Upload a resume to unlock your Matches tab.</p>}
-            <details className="panel profile owner-settings" open={showOwnerSettings}
+            {data && <details className="panel profile owner-settings" open={showOwnerSettings}
               onToggle={event => setShowOwnerSettings(event.currentTarget.open)}>
               <summary>Automation settings</summary>
               <p className="muted">These preferences apply to the saved resume used by local automation.</p>
@@ -331,9 +336,9 @@ export default function Dashboard({ account, localWorkspace = false }) {
             </form>
             </>}
             {saved && <p className="muted" role="status">Preferences saved. Run a new search to update your matches.</p>}
-            </details>
+            </details>}
           </div> : view === "Matches" ?
-            <RecommendationResults result={accountMatches} showHeading={false} /> : <div className="workspace">
+            <RecommendationResults result={accountMatches} showHeading={false} /> : data && <div className="workspace">
             <section id="job-results" className="panel results" aria-label="Job results">
               {view === "Automation" && <div className="role-tabs" role="group" aria-label="Role type">
                 {roleTabs.map(([value, label]) =>
@@ -485,7 +490,6 @@ export default function Dashboard({ account, localWorkspace = false }) {
               </> : <div className="empty">Select an opening to see its resume fit and review actions.</div>}
             </section>
           </div>}
-        </>}
       </main>
     </div>
   );

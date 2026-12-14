@@ -59,19 +59,24 @@ export async function GET(request) {
   }
   try {
     if (scope.local && process.env.JOBBOT_PYTHON_API) {
-      const response = await fetch(`${process.env.JOBBOT_PYTHON_API}/snapshot`,
-        { cache: "no-store", signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error("Python API could not load the workspace");
-      const snapshot = await response.json();
-      if (snapshot.application && Array.isArray(snapshot.hands_off_boards) && snapshot.jobs.every(job => "auto_submit_available" in job)) {
-        return Response.json({ ...snapshot, operations: state, desktop_prefill: true });
+      try {
+        const response = await fetch(`${process.env.JOBBOT_PYTHON_API}/snapshot`,
+          { cache: "no-store", signal: AbortSignal.timeout(4000) });
+        if (response.ok) {
+          const snapshot = await response.json();
+          if (snapshot.application && Array.isArray(snapshot.hands_off_boards) && snapshot.jobs.every(job => "auto_submit_available" in job)) {
+            return Response.json({ ...snapshot, operations: state, desktop_prefill: true });
+          }
+        }
+      } catch {
+        // Fall back to launching Python directly if the local API is unavailable.
       }
-      // A running launcher may still have the previous Python snapshot loaded.
-
     }
     const { stdout } = await execute(python, ["-m", "jobbot.dashboard"], { cwd: root, env, timeout: 15000, maxBuffer: 8 * 1024 * 1024 });
     return Response.json({ ...JSON.parse(stdout), operations: state, desktop_prefill: supportsDesktopPrefill(request, scope) });
-  } catch {
+  } catch (error) {
+    const pythonError = error.stderr?.trim().split("\n").at(-1)?.match(/^[\w.]+(?:Error|Exception):/)?.[0];
+    console.error("Workspace snapshot failed", { code: error.code, signal: error.signal, pythonError });
     return Response.json({ error: "Could not load the Python workspace." }, { status: 500 });
   }
 }
