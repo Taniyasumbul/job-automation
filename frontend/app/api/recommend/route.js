@@ -43,6 +43,7 @@ export async function POST(request) {
         return Response.json({ error: "Stop your current automation or application before replacing its resume." }, { status: 409 });
       }
       scope.uploading = true;
+      delete scope.lastSnapshot;
       uploadScope = scope;
     }
     const content = Buffer.from(await file.arrayBuffer());

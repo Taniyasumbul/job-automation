@@ -169,6 +169,10 @@ def run_search(profile: Profile, progress=print, cancelled=lambda: False) -> dic
     companies = sources.active_companies()
     keep, reasons, errors, coverage = [], {}, [], []
     fetched = new = boards_checked = 0
+    skipped = [] if career_watcher.BROWSER_AVAILABLE else [c for c in companies if career_watcher.needs_browser(c)]
+    if skipped:
+        companies = [c for c in companies if not career_watcher.needs_browser(c)]
+        progress(f"Skipping {len(skipped)} career pages that need a browser; run the app locally to scan them.")
     providers = [(company["name"], career_watcher.discover, company) for company in companies]
     if profile.seniority == "intern_or_new_grad" and profile.search_area and profile.search_area.accepts("India", False):
         providers.insert(0, ("Youth4work India internships", india_jobs.discover, profile))
@@ -184,7 +188,7 @@ def run_search(profile: Profile, progress=print, cancelled=lambda: False) -> dic
                 for pending in futures:
                     pending.cancel()
                 break
-            source_name = futures[future]
+            source_name = futures.pop(future)  # Free each source's listings once processed.
             entry = {"source": source_name, "listings": 0, "india_scope": 0, "matches": 0, "error": ""}
             try:
                 jobs = future.result()

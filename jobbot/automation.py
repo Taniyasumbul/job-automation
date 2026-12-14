@@ -5,7 +5,7 @@ import re
 import signal
 from threading import Event
 
-from . import db, pipeline, resume_parser, sources
+from . import career_watcher, db, pipeline, resume_parser, sources
 from .profile import load_profile
 from .settings import contact_signature, require_application_settings
 from .tailor_engine import make_materials
@@ -31,6 +31,9 @@ def confirmed_early_career(row):
 
 def prepare_current_matches(profile, stopped, progress=print):
     """Render only local PDFs and leave each application at materials_ready."""
+    if not career_watcher.BROWSER_AVAILABLE:
+        progress("Tailored resume PDFs are not prepared on the hosted plan; apply from each match's employer link.")
+        return 0
     ids = json.loads(pipeline.CURRENT_MATCHES.read_text()) if pipeline.CURRENT_MATCHES.exists() else []
     rows = db.scored(ids=ids)
     queued = sum(row["status"] == "materials_ready" and row["verdict"] == "eligible" for row in rows)

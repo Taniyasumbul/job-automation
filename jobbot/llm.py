@@ -3,8 +3,6 @@ import base64
 import os
 from pathlib import Path
 
-import anthropic
-
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "claude-opus-5-5"
 _client = None
@@ -26,9 +24,11 @@ def has_credentials() -> bool:
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
-def client() -> anthropic.Anthropic:
+def client():
     global _client
     if _client is None:
+        import anthropic  # Deferred: the SDK costs ~80 MB and most commands never call Claude.
+
         load_env()
         _client = anthropic.Anthropic()
     return _client

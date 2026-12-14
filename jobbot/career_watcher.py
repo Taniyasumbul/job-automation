@@ -1,8 +1,10 @@
 """Discover listings from configured ATS boards and public career pages."""
 import hashlib
+import os
 import random
 import re
 import time
+from contextlib import contextmanager
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from .sources import FETCHERS, Job
@@ -23,6 +25,27 @@ def ats_type(url: str) -> str:
     host = urlsplit(url).hostname or ""
     return next((ats for domain, ats in ATS_HOSTS.items()
                  if host == domain or host.endswith("." + domain)), "career_page")
+
+
+# A Chromium instance does not fit in a 512 MB Render instance next to the web server and scan worker.
+BROWSER_AVAILABLE = os.getenv("RENDER") != "true"
+
+
+def needs_browser(company: dict) -> bool:
+    """Whether discovering this company's listings requires rendering its career page."""
+    return not (company.get("ats") in {"amazon", "workday"} or ats_type(company.get("url", "")) == "workday"
+                or (company.get("ats") in FETCHERS and company.get("slug")))
+
+
+@contextmanager
+def _browser_page():
+    if not BROWSER_AVAILABLE:
+        raise RuntimeError("Browser-rendered career pages are skipped on the hosted plan")
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        yield browser.new_page()
 
 
 def _navigate(page, url):
@@ -53,11 +76,7 @@ def discover(company: dict):
         yield from FETCHERS[company["ats"]](company)
         return
 
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        page = browser.new_page()
+    with _browser_page() as page:
         _navigate(page, company["url"])
         if page.locator('a[href*="/job/"], a[href*="/jobs/"], a[href*="jobId="], [data-automation-id="jobTitle"]').count() == 0:
             try:
@@ -139,12 +158,9 @@ def _structured_posting(page) -> dict:
 
 
 def read_posting(url: str) -> tuple[str, str, bool]:
-    from playwright.sync_api import sync_playwright
     from .sources import html_to_text
 
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        page = browser.new_page()
+    with _browser_page() as page:
         _navigate(page, url)
         posting = _structured_posting(page)
         address_entries = posting.get("jobLocation") or []

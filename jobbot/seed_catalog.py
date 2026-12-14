@@ -1,4 +1,5 @@
 """Populate a fresh deployment's shared catalog from public ATS feeds."""
+import os
 import random
 import sys
 import time
@@ -39,10 +40,12 @@ def main(*, if_empty=False):
     companies = [company for company in sources.active_companies()
                  if (company.get("ats") in sources.FETCHERS and company.get("slug"))
                  or company.get("ats") in ENTERPRISE_FEEDS]
-    with ThreadPoolExecutor(max_workers=4) as workers:
+    # Render instances have 512 MB shared with the web server and visitor workers.
+    with ThreadPoolExecutor(max_workers=1 if os.getenv("RENDER") == "true" else 4) as workers:
         pending = {workers.submit(fetch, company): company for company in companies}
         for task in as_completed(pending):
-            company = pending[task]
+            # Pop so each finished feed (often thousands of full descriptions) is freed once stored.
+            company = pending.pop(task)
             name = company["name"]
             try:
                 jobs = task.result()

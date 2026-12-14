@@ -5,7 +5,6 @@ import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import sync_playwright
 
 from . import auto_apply, db, jd_scorer, resume_parser, tracker
 from .automation import confirmed_early_career
@@ -120,6 +119,8 @@ def submit_approved(approval, *, require_prepared=False, stopped=lambda: False, 
     profile = profile.model_copy(update=settings.application_contact.model_dump())
     materials = Path(make_materials(job_id, profile))
     values = auto_apply._values(row, profile, materials, settings)
+    from playwright.sync_api import sync_playwright  # Deferred: only browser sessions need it.
+
     with sync_playwright() as playwright:
         context = playwright.chromium.launch_persistent_context(str(auto_apply.BROWSER_PROFILE), headless=resume_parser.DATA_DIR != resume_parser.SHARED_DATA_DIR)
         try:

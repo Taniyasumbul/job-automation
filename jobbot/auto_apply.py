@@ -11,7 +11,6 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from datetime import datetime
 
-from playwright.sync_api import sync_playwright
 
 from . import db, resume_parser, tracker
 from .llm import ROOT
@@ -214,6 +213,8 @@ def open_and_fill(job_id: str, check: bool = False) -> list[str]:
     mats = Path(make_materials(job_id, p, record=not check))
     v = _values(row, p, mats, settings)
     missing = json.loads(row["missing"] or "[]")
+    from playwright.sync_api import sync_playwright  # Deferred: only browser sessions need it.
+
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(str(BROWSER_PROFILE), headless=check, viewport={"width": 1280, "height": 900})
         page = ctx.pages[0] if ctx.pages else ctx.new_page()

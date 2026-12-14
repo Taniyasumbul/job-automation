@@ -76,10 +76,16 @@ export async function GET(request) {
       cwd: root, env, timeout: 25000, maxBuffer: 8 * 1024 * 1024,
     }).then(({ stdout }) => JSON.parse(stdout)).finally(() => { delete scope.snapshotRequest; });
     const snapshot = await scope.snapshotRequest;
+    scope.lastSnapshot = snapshot;
     return Response.json({ ...snapshot, operations: state, desktop_prefill: supportsDesktopPrefill(request, scope) });
   } catch (error) {
     const pythonError = error.stderr?.trim().split("\n").at(-1)?.match(/^[\w.]+(?:Error|Exception):/)?.[0];
     console.error("Workspace snapshot failed", { code: error.code, signal: error.signal, pythonError });
+    if (scope.lastSnapshot) {
+      // A transient failure (timeout or a killed child under memory pressure) should not hide running automation.
+      return Response.json({ ...scope.lastSnapshot, operations: state, stale: true,
+        desktop_prefill: supportsDesktopPrefill(request, scope) });
+    }
     return Response.json({ error: "Could not load the Python workspace." }, { status: 500 });
   }
 }
