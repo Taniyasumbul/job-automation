@@ -155,4 +155,11 @@ def main(args):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    arguments = sys.argv[1:]
+    try:
+        main(arguments)
+    finally:
+        if arguments and arguments != ["csv"]:
+            from . import workspace_store
+
+            workspace_store.save()

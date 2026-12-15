@@ -41,7 +41,13 @@ function start(scope, kind, args, options = {}) {
 }
 
 export async function GET(request) {
-  const scope = await requestWorkspace(request);
+  let scope;
+  try {
+    scope = await requestWorkspace(request);
+  } catch (error) {
+    console.error("Workspace restore failed", { code: error.code, signal: error.signal });
+    return Response.json({ error: "Your saved workspace is temporarily unavailable. Try again in a moment." }, { status: 503 });
+  }
   if (!scope) return Response.json({ error: "Sign in to open your workspace." }, { status: 401 });
   const {state, env} = scope;
   if (new URL(request.url).searchParams.get("download") === "applications") {
@@ -91,7 +97,13 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const scope = await requestWorkspace(request);
+  let scope;
+  try {
+    scope = await requestWorkspace(request);
+  } catch (error) {
+    console.error("Workspace restore failed", { code: error.code, signal: error.signal });
+    return Response.json({ error: "Your saved workspace is temporarily unavailable. Try again in a moment." }, { status: 503 });
+  }
   if (!scope) return Response.json({ error: "Sign in to open your workspace." }, { status: 401 });
   const {state, workers, env} = scope;
   const host = request.headers.get("host");
@@ -113,7 +125,7 @@ export async function POST(request) {
       }
       try {
         const output = await new Promise((resolve, reject) => {
-          const child = execFile(python, ["-m", "jobbot.dashboard", "application-details"], { cwd: root, env, timeout: 10000 },
+          const child = execFile(python, ["-m", "jobbot.dashboard", "application-details"], { cwd: root, env, timeout: 25000 },
             (error, stdout) => error ? reject(error) : resolve(stdout));
           child.stdin.on("error", reject);
           child.stdin.end(JSON.stringify(details));
@@ -138,7 +150,7 @@ export async function POST(request) {
         && JSON.stringify(settings).length <= 8000;
       if (!valid) return Response.json({ error: "Invalid settings." }, { status: 400 });
       await new Promise((resolve, reject) => {
-        const child = execFile(python, ["-m", "jobbot.dashboard", "settings"], { cwd: root, env, timeout: 10000 },
+        const child = execFile(python, ["-m", "jobbot.dashboard", "settings"], { cwd: root, env, timeout: 25000 },
           error => error ? reject(error) : resolve());
         child.stdin.on("error", reject);
         child.stdin.end(JSON.stringify(settings));
@@ -243,7 +255,7 @@ export async function POST(request) {
       return Response.json({ operation: start(scope, "application", ["run.py", "apply", jobId]) }, { status: 202 });
     }
     if (action === "status" && ["applied", "interview", "offer", "rejected", "skipped", "new"].includes(status)) {
-      await execute(python, ["-m", "jobbot.dashboard", jobId, status], { cwd: root, env, timeout: 10000 });
+      await execute(python, ["-m", "jobbot.dashboard", jobId, status], { cwd: root, env, timeout: 25000 });
       return Response.json({ ok: true });
     }
     return Response.json({ error: "Unknown action." }, { status: 400 });

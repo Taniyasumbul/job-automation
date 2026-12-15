@@ -121,4 +121,9 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    from jobbot import workspace_store
+
+    try:
+        main(sys.argv[1:])
+    finally:
+        workspace_store.save()

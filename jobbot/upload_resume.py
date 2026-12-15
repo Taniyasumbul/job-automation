@@ -28,6 +28,9 @@ def main():
     for filename in ("current_matches.json", "last_search.json"):
         (DATA_DIR / filename).unlink(missing_ok=True)
     build_profile(DEFAULT_RESUME)
+    from . import workspace_store
+
+    workspace_store.save()
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { saveVisitorProfile, currentVisitor } from "../../lib/visitor-auth";
-import { userWorkspace } from "../../lib/account-workspace";
+import { restoreWorkspace, userWorkspace } from "../../lib/account-workspace";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +45,7 @@ export async function POST(request) {
       scope.uploading = true;
       delete scope.lastSnapshot;
       uploadScope = scope;
+      await restoreWorkspace(scope);
     }
     const content = Buffer.from(await file.arrayBuffer());
     const output = await new Promise((resolve, reject) => {
@@ -62,7 +63,7 @@ export async function POST(request) {
           return Response.json({ error: "Sign in again before saving your automation resume." }, { status: 401 });
         }
         await new Promise((resolve, reject) => {
-          const child = execFile(python, ["-m", "jobbot.upload_resume"], { cwd: root, env: uploadScope.env, timeout: 15000 },
+          const child = execFile(python, ["-m", "jobbot.upload_resume"], { cwd: root, env: uploadScope.env, timeout: 30000 },
             error => error ? reject(error) : resolve());
           child.stdin.on("error", reject);
           child.stdin.end(content);

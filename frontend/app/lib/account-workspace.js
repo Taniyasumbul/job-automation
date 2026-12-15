@@ -1,9 +1,21 @@
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { currentVisitor } from "./visitor-auth";
 
 const root = path.resolve(process.cwd(), "..");
+const python = path.join(root, ".venv", "bin", "python");
 const workspaces = globalThis.jobbotAccountWorkspaces ??= new Map();
+
+// Hosted disks are wiped on restart; copy the saved workspace back before the first command runs.
+export async function restoreWorkspace(scope) {
+  if (scope.local || scope.restored) return;
+  scope.restoring ??= new Promise((resolve, reject) => {
+    execFile(python, ["-m", "jobbot.workspace_store", "restore"], { cwd: root, env: scope.env, timeout: 30000 },
+      error => error ? reject(error) : resolve());
+  }).then(() => { scope.restored = true; }).finally(() => { delete scope.restoring; });
+  await scope.restoring;
+}
 
 export function userWorkspace(account) {
   const id = createHash("sha256").update(account.email).digest("hex");
@@ -27,5 +39,8 @@ export async function requestWorkspace(request) {
     };
   }
   const account = await currentVisitor();
-  return account ? userWorkspace(account) : null;
+  if (!account) return null;
+  const scope = userWorkspace(account);
+  await restoreWorkspace(scope);
+  return scope;
 }

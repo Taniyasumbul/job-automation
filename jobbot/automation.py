@@ -5,7 +5,7 @@ import re
 import signal
 from threading import Event
 
-from . import career_watcher, db, pipeline, resume_parser, sources
+from . import career_watcher, db, pipeline, resume_parser, sources, workspace_store
 from .profile import load_profile
 from .settings import contact_signature, require_application_settings
 from .tailor_engine import make_materials
@@ -165,6 +165,7 @@ def run_continuous(interval_minutes=SCAN_INTERVAL_MINUTES, *, supervised=False, 
                         progress(f"{prepared} new applications prepared for review.")
         except Exception as exc:
             progress(f"Cycle paused: {str(exc).splitlines()[0]}")
+        workspace_store.save()
         if not stopped():
             progress(f"Next scan in {interval_minutes} minutes.")
             for _ in range(interval_minutes * 12):
