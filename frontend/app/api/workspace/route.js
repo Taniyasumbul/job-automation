@@ -14,6 +14,9 @@ function supportsDesktopPrefill(request, scope) {
     /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i.test(request.headers.get("host") || ""));
 }
 
+// Chromium does not fit in a 512 MB Render instance. After upgrading the plan, set JOBBOT_BROWSER=1.
+const browserAvailable = (process.env.JOBBOT_BROWSER ?? (process.env.RENDER === "true" ? "0" : "1")) === "1";
+
 function start(scope, kind, args, options = {}) {
   const {state, workers, env} = scope;
   const operation = { running: true, lines: [], exitCode: null, ...options };
@@ -137,6 +140,9 @@ export async function POST(request) {
         console.error("Application details save failed", { code: error.code, signal: error.signal });
         return Response.json({ error: "Could not save application details. Try again in a moment." }, { status: 503 });
       }
+    }
+    if (["start-hands-off", "approved-auto-batch", "approved-auto-submit", "batch", "apply"].includes(action) && !browserAvailable) {
+      return Response.json({ error: "Online auto-apply needs a Render plan with at least 2 GB of memory. Apply with the employer link, or run the app on your computer to let the agent apply." }, { status: 503 });
     }
     if (["start-hands-off", "approved-auto-batch", "approved-auto-submit", "batch", "apply"].includes(action)) {
       try {

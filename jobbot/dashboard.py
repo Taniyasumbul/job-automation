@@ -15,6 +15,7 @@ from .profile import profile_from_candidate
 def snapshot():
     from .approved_submit import can_auto_submit
     from .automation import hands_off_boards
+    from .career_watcher import BROWSER_AVAILABLE
     try:
         profile = resume_parser.ensure_current_profile()
     except FileNotFoundError:
@@ -48,7 +49,7 @@ def snapshot():
             job[field] = json.loads(job[field] or "[]")
         job["eligible"] = qualifies
         job["tracked"] = row["status"] in tracker.TRACKED_STATUSES
-        job["auto_submit_available"] = qualifies and can_auto_submit(row, applicant)
+        job["auto_submit_available"] = BROWSER_AVAILABLE and qualifies and can_auto_submit(row, applicant)
         job.pop("description")
         job.pop("apply_url")
         job["fresh"] = job["id"] in fresh
@@ -84,7 +85,8 @@ def snapshot():
             "skills": profile.core_languages + profile.frameworks_tools,
         } if profile else None,
         "settings": settings.model_dump(),
-        "hands_off_boards": hands_off_boards(),
+        "hands_off_boards": hands_off_boards() if BROWSER_AVAILABLE else [],
+        "browser_available": BROWSER_AVAILABLE,
         "resume_sha256": digest,
         "search_area": asdict(area),
         "companies": len(sources.active_companies()),

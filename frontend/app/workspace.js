@@ -265,6 +265,7 @@ export default function Dashboard({ account, localWorkspace = false }) {
               : search?.running || application?.running ? <p>Wait for the current search or application session to finish.</p>
               : !automationReady ? <p>Save a resume for automation to enable hands-off apply.</p>
               : !contactSignature ? <p><button className="secondary" onClick={() => setShowApplicationDetails(true)}>Set application details first</button></p>
+              : data && data.browser_available === false ? <p>Online auto-apply needs a Render plan with at least 2 GB of memory. Apply with the employer link, or run the app on your computer to let the agent apply.</p>
               : !availableBoards.length ? <p>No supported employers are available for hands-off apply.</p>
               : <>
             <label className="upload-field">Find an employer
@@ -459,7 +460,7 @@ export default function Dashboard({ account, localWorkspace = false }) {
                       I authorize sending my resume and contact details to {selected.company} for this posting.
                     </label>
                     {automation?.running && selected.status !== "materials_ready" && <p className="muted">Wait for background preparation to finish this resume.</p>}
-                  </> : <p className="muted">This posting needs manual review. Auto-submit requires a supported form, a fit score of at least 85%, and no recorded skill gaps.</p>)}
+                  </> : data.browser_available === false ? <p className="muted">Online auto-apply needs a Render plan with at least 2 GB of memory. Apply with the employer link, or run the app on your computer to let the agent apply.</p> : <p className="muted">This posting needs manual review. Auto-submit requires a supported form, a fit score of at least 85%, and no recorded skill gaps.</p>)}
                   <div className="job-primary">
                     {applicationMode === "manual" ? (data.desktop_prefill ?
                       <button className="primary" disabled={!canOpen(selected) || application?.running || pending === "apply"}

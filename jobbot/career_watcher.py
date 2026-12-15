@@ -27,8 +27,8 @@ def ats_type(url: str) -> str:
                  if host == domain or host.endswith("." + domain)), "career_page")
 
 
-# A Chromium instance does not fit in a 512 MB Render instance next to the web server and scan worker.
-BROWSER_AVAILABLE = os.getenv("RENDER") != "true"
+# Chromium does not fit in a 512 MB Render instance. After upgrading the plan, set JOBBOT_BROWSER=1.
+BROWSER_AVAILABLE = os.getenv("JOBBOT_BROWSER", "0" if os.getenv("RENDER") == "true" else "1") == "1"
 
 
 def needs_browser(company: dict) -> bool:
